@@ -4,14 +4,52 @@ Thanks for helping. The cookbook is a collection of complete, runnable agents th
 
 This guide covers what we accept, how to add a recipe, the checks your PR has to pass, and how we review it.
 
+## The rules in one minute
+
+1. **You need an ArmorIQ account.** Every recipe is built and proven on [platform.armoriq.ai](https://platform.armoriq.ai). No account, no live run, no merge. See [Set up your ArmorIQ account](#set-up-your-armoriq-account).
+2. **Use the ArmorIQ SDK for real.** Every tool call your agent makes is checked by ArmorIQ before it runs, through the published SDK (`@armoriq/sdk` on npm, `armoriq-sdk` on PyPI) or its framework integration.
+3. **Your policies live on the platform.** Ship each policy as a file in the recipe, create the same policy in Policy Studio, and keep the two identical. See [Policies on the platform](#policies-on-the-platform).
+4. **Prove the agent works live.** Run every scenario against the platform and check each decision, approval, and audit entry. See [Verify the agent end to end](#verify-the-agent-end-to-end).
+5. **It also runs offline,** with no keys, so CI and reviewers can run it. See [Offline mode](#offline-mode).
+6. **Show your proof in the PR:** a demo video, Policy Studio screenshots, and the filled in PR template. See [Demo video](#demo-video).
+
+If any of these is missing, the PR is marked **needs proof** and isn't reviewed until it's added.
+
+## Contributor checklist
+
+Copy this into your notes and tick it off before you open the PR.
+
+**Account and platform**
+- [ ] ArmorIQ account on platform.armoriq.ai, and an API key from **Settings → API Keys**
+- [ ] Every MCP server the agent calls is registered (**MCP Servers → Add MCP Server**)
+- [ ] Every policy created in Policy Studio from the recipe's policy file, and **activated**
+
+**The agent**
+- [ ] Uses the current published ArmorIQ SDK, pinned to an exact version
+- [ ] Every tool call goes through ArmorIQ; nothing calls a tool directly
+- [ ] Handles allow, hold (approved and rejected), and block without crashing
+- [ ] Each scenario run live, with the decisions matching the policy and the offline run
+- [ ] The run appears in the platform's audit trail
+
+**The repo**
+- [ ] `npm run index`, `npm run check`, and `npm run check:recipes <id>` pass
+- [ ] README follows [the order below](#writing-the-readme), including the platform setup steps
+- [ ] No secrets anywhere: code, logs, screenshots, or video
+
+**The PR**
+- [ ] Demo video, scenario table, and Policy Studio and MCP server screenshots attached
+- [ ] Under the size limit, one recipe per PR
+
 ## Contents
 
 - [What we accept](#what-we-accept)
 - [Before you start](#before-you-start)
+- [Set up your ArmorIQ account](#set-up-your-armoriq-account)
 - [Add a recipe](#add-a-recipe)
 - [What every recipe must have](#what-every-recipe-must-have)
 - [Works on the ArmorIQ platform](#works-on-the-armoriq-platform)
 - [Policies on the platform](#policies-on-the-platform)
+- [Verify the agent end to end](#verify-the-agent-end-to-end)
 - [Offline mode](#offline-mode)
 - [The recipe.yaml manifest](#the-recipeyaml-manifest)
 - [Writing the README](#writing-the-readme)
@@ -41,7 +79,8 @@ This guide covers what we accept, how to add a recipe, the checks your PR has to
 ## Before you start
 
 - **Node.js 20 or later** for the repo tooling and the TypeScript lane.
-- **Python 3.10 to 3.13** for the Python lane (the `armoriq-sdk` package does not support 3.14 yet). If your default `python3` is newer, set `PYTHON=python3.12` (or any supported version) when you run the checks.
+- **Python 3.10 to 3.13** for the Python lane (the `armoriq-sdk` package does not support 3.14 yet). If your default `python3` is newer, set `PYTHON=python3.11` (or any supported version) when you run the checks.
+- **An ArmorIQ account** for the live run. See the next section.
 - For a large change, or a new framework or language, open an issue first so we can agree on the shape before you build it.
 
 Set up the repo once:
@@ -58,6 +97,22 @@ To browse recipes and run them in the local recipe browser:
 npm run serve            # http://localhost:3000
 ```
 
+## Set up your ArmorIQ account
+
+You can build and test the offline mode without an account, but you can't finish a recipe without one.
+
+1. **Sign up** at [platform.armoriq.ai](https://platform.armoriq.ai).
+2. **Create an API key** in **Settings → API Keys**, or run `armoriq login` with the CLI that ships with the SDK. Put it in your recipe's `.env` as `ARMORIQ_API_KEY`. Never commit it.
+3. **Install the SDK** your lane uses, at the version you'll put in `tested_with`:
+   - TypeScript: `npm install @armoriq/sdk@<version> --save-exact`
+   - Python: `pip install armoriq-sdk==<version>`, with the extra for your framework when there is one (for example `armoriq-sdk[langchain]`, `[crewai]`, `[strands]`).
+4. **Register your MCP servers** in **MCP Servers → Add MCP Server**, using the names your code and policy use.
+5. **Create your policies** in Policy Studio. See [Policies on the platform](#policies-on-the-platform).
+
+Use a personal or test organization, not production. Revoke the keys you used for the demo video once it's recorded.
+
+**Which SDK version.** Use the latest published version when you start, and pin it exactly. If a newer version comes out while your PR is open, you don't have to upgrade, but `tested_with` must match what you ran live.
+
 ## Add a recipe
 
 1. **Pick the path.** Every recipe lives at exactly `recipes/<framework>/<language>/<slug>/`.
@@ -65,7 +120,11 @@ npm run serve            # http://localhost:3000
    - `<language>` is the language of the entry point the README tells readers to run first: `python`, `typescript` (also used for plain JavaScript), or `config` when there is no real program.
    - `<slug>` names the scenario in at most four words, for example `support-desk` or `github-write-guard`. Never repeat the framework or the language.
    - Every segment is lowercase kebab case (`^[a-z0-9]+(-[a-z0-9]+)*$`), at most 40 characters.
-2. **Start from an existing recipe** in the same lane. `recipes/sdk/typescript/filesystem-notes/` (TypeScript) and `recipes/strands/python/support-desk/` (Python) are good starting points.
+2. **Start from an existing recipe** in the same lane:
+   - No framework, TypeScript: `recipes/sdk/typescript/handle-a-block/`
+   - No framework, Python: `recipes/sdk/python/handle-a-block/`
+   - A framework integration: `recipes/langchain/python/sql-analyst/` or `recipes/strands/python/support-desk/`
+   - A coding agent policy pack: `recipes/claude-code/config/armordev-policy-pack/`
 3. **Build the agent, the policy, and the offline mode** (see the next sections).
 4. **Set it up on [platform.armoriq.ai](https://platform.armoriq.ai) and run it live.** Register the MCP servers, create the policy from your `policy.yaml` in Policy Studio, and run every scenario against the real platform. See [Works on the ArmorIQ platform](#works-on-the-armoriq-platform) and [Policies on the platform](#policies-on-the-platform).
 5. **Write `recipe.yaml` and the README.**
@@ -164,6 +223,22 @@ rules:
 
 **Recipes with no tool calls to govern** (a `config` recipe that only sets up the platform) still ship the policy or configuration they create, as a file, with the console steps in the README.
 
+## Verify the agent end to end
+
+Before you record anything, prove to yourself that the agent works on the platform. Do this on a clean checkout, with a fresh `.env`.
+
+1. **Install from scratch.** Delete `node_modules` or `.venv` and install from the lockfile or `requirements.txt`. The live run must work from exactly what's committed.
+2. **Check the wiring.** Confirm the agent can reach the platform with your key (the SDK raises an auth error straight away if not), and that each MCP server it calls is registered and reachable.
+3. **Run every scenario live.** For each row of your scenario table, run the prompt and check three places:
+   - **The agent's output:** the tool ran, or the agent explained the hold or block and kept going.
+   - **The approval queue:** each held call shows up. Approve it once and reject it once, and check the agent does the right thing both times (runs the call, or stops cleanly).
+   - **The audit trail:** the run is there, with the same tools and decisions.
+4. **Compare with offline.** Run `npm run demo:offline` (or `python offline/demo.py`). Every tool should get the same decision as it did live. If one differs, fix the policy file or the platform policy until they match.
+5. **Try to break it.** Change one rule in Policy Studio (say, `allow` to `block`), run that scenario again, and confirm the live decision changes. Change it back. This proves the platform policy is the one deciding.
+6. **Handle failures.** Run once with a wrong API key and once with an MCP server stopped. The agent should fail with a clear message, not a stack trace or a hang.
+
+Write down anything that behaves differently from what the README says, and put it in the README's limits section.
+
 ## Offline mode
 
 Every recipe runs and tests without keys, accounts, Docker, or network access. This is how reviewers and CI check a recipe they cannot run live, so it is required for every tier.
@@ -218,7 +293,7 @@ tags: [refunds, mcp]
 demonstrates: [allow, hold, block, prompt-injection]
 authors: [your-github-handle]
 tested_with:
-  "armoriq-sdk": "0.6.10"     # exact version, and it must match your lockfile or requirements.txt
+  "armoriq-sdk": "0.8.18"     # exact version, and it must match your lockfile or requirements.txt
 requires:
   services: [armoriq, gemini]
 ```
@@ -227,7 +302,7 @@ Common mistakes the validator will catch:
 
 - `framework` or `language` not matching the folder path.
 - `variant` missing on a TypeScript recipe (`js` or `ts`), or present on any other language.
-- A version range in `tested_with` (`^0.6.10`) instead of an exact version, or a version that differs from what your lockfile actually resolves.
+- A version range in `tested_with` (`^0.8.18`) instead of an exact version, or a version that differs from what your lockfile actually resolves.
 - A value that is not in `schema/taxonomy.yaml`.
 - `title` not matching the README's first heading.
 
@@ -261,6 +336,8 @@ npm run index
 npm run check
 npm run check:recipes <your recipe id>
 ```
+
+**Keep the index current.** Every recipe PR adds a line to the generated index in the root `README.md`, so when another recipe merges first, yours will conflict there. Merge `main` into your branch, run `npm run index`, and commit the result. Don't edit the index by hand. `main` deploys to [cookbook.armoriq.ai](https://cookbook.armoriq.ai) on every merge, and the deploy fails if the index is stale.
 
 **PR description.** Fill in the PR template. It asks for:
 
@@ -344,6 +421,7 @@ A PR is merged when it has **one approving review** and every required check is 
 - `policy.yaml` matches the policy shown in Policy Studio, and the README has the steps to create it there.
 - The README does not claim behavior the code does not have. Known limits are stated plainly.
 - The video matches the code: same prompts, same policy, same outcomes. A video that was edited to hide a failure, or recorded on code that is not in the PR, gets the PR closed.
+
 **3. It is safe to run.**
 
 - No secrets, no telemetry to third parties, no network calls in offline mode.
@@ -383,6 +461,11 @@ Every recipe is one of two tiers:
 - **You want a recipe that does not exist:** open an issue describing the framework, the language, and the scenario. Someone may pick it up.
 - **A security problem** (for example, a recipe that leaks a key or bypasses a check): do not open a public issue. Use the **Report a vulnerability** button on the repository's Security tab so maintainers can fix it privately.
 
+## Getting help
+
+- **Questions about the SDK or the platform:** see the [ArmorIQ docs](https://docs.armoriq.ai), then open an issue here if you're stuck.
+- **Unsure whether an idea fits:** open an issue first. It's quicker than reworking a finished PR.
+
 ## License
 
-By contributing, you agree that your contribution is licensed under the same license as this repository (see `LICENSE`).
+By contributing, you agree that your contribution is licensed under the same license as this repository.
