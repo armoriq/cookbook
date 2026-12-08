@@ -112,10 +112,27 @@ npm install
 
 It's an ordinary Express app with a `render.yaml` and a `Dockerfile`. Deploy it. ArmorIQ needs to reach it directly, so it has to be at a **public HTTPS URL**; `localhost` won't work once you're running against the real platform.
 
+**Give it a password first.** A public URL with no password means anyone who finds it can call every tool, including `delete_account`, and skip ArmorIQ completely. The server checks a bearer token. Generate one and keep it, because Step 4 needs the same value:
+
 ```bash
-# Render: New > Blueprint, point it at the repo. Or:
-gcloud run deploy ops-mcp --source . --region us-central1 --allow-unauthenticated
+export MCP_AUTH_TOKEN=$(openssl rand -hex 32)
+echo "$MCP_AUTH_TOKEN"     # save this somewhere safe
 ```
+
+Then deploy with that token:
+
+```bash
+# Cloud Run: keep the token in Secret Manager
+printf %s "$MCP_AUTH_TOKEN" | gcloud secrets create ops-mcp-token --data-file=-
+gcloud run deploy ops-mcp --source . --region us-central1 \
+  --allow-unauthenticated --set-secrets MCP_AUTH_TOKEN=ops-mcp-token:latest
+
+# Render: New > Blueprint, point it at the repo. Then open the service's Environment tab
+# and set MCP_AUTH_TOKEN to the same value (the blueprint generates one if you skip this;
+# copy it from the same tab).
+```
+
+`--allow-unauthenticated` only lets the request reach the app. The app rejects any call without the token, and refuses to start in production if `MCP_AUTH_TOKEN` isn't set.
 
 Note the URL it gives you. **The MCP endpoint is that URL with** `/mcp` **on the end**, for example `https://ops-mcp.onrender.com/mcp`.
 
@@ -123,6 +140,7 @@ Confirm it's serving tools before you go further:
 
 ```bash
 curl -s -X POST https://ops-mcp.onrender.com/mcp \
+  -H "Authorization: Bearer $MCP_AUTH_TOKEN" \
   -H 'Content-Type: application/json' \
   -H 'Accept: application/json, text/event-stream' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}'
@@ -130,7 +148,9 @@ curl -s -X POST https://ops-mcp.onrender.com/mcp \
 
 You should get sixteen tools back, grouped into four risk tiers: reads, low-risk writes, money, and destructive. That grouping is what your policy will act on in Step 6.
 
-> **Building your own MCP instead?** Put **no permission logic in it.** Your MCP server doesn't know who is asking; the agent layer does.
+Try it without the `Authorization` line too. You should get `401 Unauthorized`, which is the password doing its job.
+
+> **Building your own MCP instead?** Put **no permission logic in it.** Your MCP server doesn't know who is asking; the agent layer does. Do still put a password on it, as above: permission logic belongs in ArmorIQ, but the door still needs a lock.
 
 ## Step 3: Get a Gemini API key
 
@@ -147,7 +167,8 @@ MCP (Model Context Protocol) is the standard your agent uses to call tools throu
 2. Click **Register MCP Server**.
 3. Name it `ops-mcp`. This guide's code assumes that name.
 4. Paste the URL from Step 2, including `/mcp`.
-5. Save.
+5. Set the authentication to **bearer token** and paste your `MCP_AUTH_TOKEN` from Step 2. Without it, ArmorIQ's calls to your server are rejected.
+6. Save.
 
 <!-- 📸 Screenshot placeholder: the MCP registration form, filled in. -->
 
