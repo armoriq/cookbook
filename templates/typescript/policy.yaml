@@ -1,0 +1,17 @@
+# The ArmorIQ policy this recipe expects. Readers apply it in the console (Policies, Import YAML).
+# The offline stand-in reads this same file, so changing a rule here changes the offline result.
+name: template-policy
+version: v0.1.0
+scope:
+  target_type: mcp
+  target: demo        # TODO: the name you register your MCP server under
+  caller: all
+default_action: block  # anything not named below is blocked
+priority: 50
+rules:
+  - tool: read_record
+    action: allow
+  - tool: update_record
+    action: hold       # waits for a person to approve
+  - tool: delete_record
+    action: block
