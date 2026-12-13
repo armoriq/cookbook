@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=../../../../schema/recipe.schema.json
+schema: 1
+title: Contain an Untrusted Vendor Agent on NVIDIA OpenShell with Intent Container
+summary: Run a third party invoice agent unmodified in an OpenShell sandbox while ArmorIQ allows its declared reads and refuses ledger writes, undeclared tools, and tools the model never planned.
+framework: armoriq
+language: config
+tier: community
+products: [intent-container, policies]
+use_case: finance
+tags: [openshell, nvidia, sandbox, vendor-agent, invoices, intent-drift]
+demonstrates: [allow, block]
+authors: [Fuzailkazi]
+requires:
+  services: [armoriq]
+  external:
+    - name: NVIDIA OpenShell v0.1.2
+      url: https://docs.armoriq.ai/products/intent-container/getting-started
+    - name: armoriq-openshell-middleware
+      url: https://github.com/armoriq/armoriq-openshell-middleware
