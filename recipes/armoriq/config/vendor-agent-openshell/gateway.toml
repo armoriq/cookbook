@@ -1,0 +1,15 @@
+# Copy to ~/.config/openshell/gateway.toml on the OpenShell host.
+# OpenShell v0.1.0 and later require version = 2.
+
+[openshell]
+version = 2
+
+[[openshell.supervisor.middleware]]
+name = "armoriq-intent"
+# Must be reachable from the gateway AND from every sandbox supervisor. 172.17.0.1 is the
+# Docker bridge on the host. 127.0.0.1 inside a container is the container itself, and every
+# request is then denied with binding_not_described.
+grpc_endpoint = "http://172.17.0.1:50071"
+allow_insecure_transport = true   # same host only; use TLS otherwise
+max_payload_bytes = 262144
+timeout = "3s"
