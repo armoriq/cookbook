@@ -160,6 +160,10 @@ outcomes:
     label: One plan, several MCP servers
   monitor-mode:
     label: Monitor mode (would block, nothing stopped)
+  multi-user:
+    label: One client, many users
+  kill-switch:
+    label: Kill switch (every call blocked)
 
 services:
   armoriq:

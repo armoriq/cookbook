@@ -1,0 +1,32 @@
+# ArmorIQ Policy Profile for the soc-desk MCP Server
+# Author this in Platform -> Policies -> Policy Studio -> Single Policy
+# (Target Type: mcp_server, Target ID: your registered soc-desk server's id)
+# and paste these rules into the YAML editor there. The offline stand-in in
+# offline/ reads this same file, so editing a rule changes the offline run.
+# Who may approve a hold is set on the platform (approver chain), not here.
+name: soc-desk-policy
+version: v0.1.0
+scope:
+  target_type: mcp
+  target: soc-desk   # replace with the registered soc-desk MCP server id
+  caller: all
+default_action: block
+priority: 50
+rules:
+  # Reads -> ALLOW for every analyst
+  - tool: list_alerts
+    action: allow
+  - tool: get_alert
+    action: allow
+  - tool: enrich_ioc
+    action: allow
+  - tool: search_logs
+    action: allow
+
+  # Disruptive containment -> HOLD (someone above the requester approves)
+  - tool: isolate_host
+    action: hold
+
+  # Evidence destruction -> BLOCK, for everyone, whatever the prompt says
+  - tool: purge_logs
+    action: block
