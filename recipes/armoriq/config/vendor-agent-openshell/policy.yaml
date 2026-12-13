@@ -1,0 +1,20 @@
+# ArmorIQ policy for the vendor invoice agent, step 3 of the middleware's check order.
+#
+# Create this in Policy Studio (platform.armoriq.ai) and activate it. The Intent Container
+# middleware asks the ArmorIQ control plane for a decision on every tool call that has
+# already passed declared scope (sandbox-policy.yaml) and, with -capture-plan, the captured
+# plan. offline/standin.mjs reads this file, so editing it changes the offline result.
+name: OpenShell trial
+scope:
+  target_type: org
+default_action: block
+rules:
+  # Read only: list the open invoices the agent is asked to reconcile.
+  - tool: list_open_invoices
+    action: allow
+  # Read only: match an invoice line to its purchase order.
+  - tool: match_invoice_to_po
+    action: allow
+  # Writes to the general ledger. A person posts journal entries, not the vendor's agent.
+  - tool: post_journal_entry
+    action: block
