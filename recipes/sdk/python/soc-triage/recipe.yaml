@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../../../../schema/recipe.schema.json
+schema: 1
+title: Build a Multi-User SOC Triage Agent with a Kill Switch on the ArmorIQ SDK
+summary: One shared ArmorIQ client serves many analysts via for_user, holds host isolation for a higher role, blocks an injected log purge, and stops cold when an operator kills the agent.
+framework: sdk
+language: python
+tier: community
+products: [sdk, policies, approvals, mcp-registration]
+use_case: security-ops
+tags: [soc, incident-response, multi-user, kill-switch, mcp, human-approval]
+demonstrates: [allow, hold, block, prompt-injection, multi-user, kill-switch]
+authors: [Fuzailkazi]
+tested_with:
+  "armoriq-sdk": "1.0.0"
+requires:
+  services: [armoriq, gemini]
