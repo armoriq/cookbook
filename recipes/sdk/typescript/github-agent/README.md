@@ -402,11 +402,11 @@ That's the policy from Step 5 working as intended: nobody wrote a rule permittin
 
 ## Step 12: See it in the ArmorIQ dashboard
 
-Every step you just ran produced an audit row. In the console, open **Observability** and find your run by `USER_EMAIL`.
+Every step you just ran produced an audit row. In the console, open **Activity** and find your run by `USER_EMAIL`.
 
 For each tool call you'll see the arguments, the decision, the matched policy, and a `proofPath` tying that specific execution back to the signed plan it was checked against.
 
-<!-- 📸 Screenshot placeholder: the Observability table after a run. -->
+<!-- 📸 Screenshot placeholder: the Activity table after a run. -->
 
 Try changing the policy from Step 5 (move `list_issues` from the allowlist to a hold rule) and run the agent again without touching any code. That's the point of keeping policy in the console: behavior changes without a redeploy.
 

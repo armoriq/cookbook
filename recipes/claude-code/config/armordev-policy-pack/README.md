@@ -30,7 +30,7 @@ No plugin, accounts, keys, or network needed. Node 20 or newer, no `npm install`
 
 ```bash
 node offline/demo.mjs     # one coding session: a read, a blocked .env, tests, a blocked reset and push, a held publish
-node offline/test.mjs     # 42 sample calls against both plugins' rules, as a pass or fail check
+node offline/test.mjs     # every sample call against both plugins' rules, as a pass or fail check
 ```
 
 `offline/test.mjs` first validates `armorclaude/armordev.json` with the same checks ArmorClaude runs when you stage a policy, and checks that `policy.yaml` names the same rules. Then it runs every call in `offline/cases.mjs` through a small evaluator that copies each plugin's matching rules (`offline/evaluate.mjs` says which source files it follows) and exits non zero on any verdict that differs from the table. Each decision prints one line:

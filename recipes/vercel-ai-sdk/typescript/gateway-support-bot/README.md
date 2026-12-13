@@ -178,7 +178,7 @@ node agent.mjs "Customer C-2001 was double charged. Give them a \$40 credit, the
 
 ## Step 8: See it in the ArmorIQ dashboard
 
-Each request is a trace in **Observability** under the service `armoriq-llm-gateway`: the model, token use, each tool call and its verdict. Each turn that asked for tools is recorded as a plan with a signed intent token. The held `issue_credit` call also creates an approval request in the dashboard.
+Each request is a trace in **Activity** under the service `armoriq-llm-gateway`: the model, token use, each tool call and its verdict. Each turn that asked for tools is recorded as a plan with a signed intent token. The held `issue_credit` call also creates an approval request in the dashboard.
 
 ## Limits today
 
