@@ -1,0 +1,21 @@
+# OpenShell sandbox policy for the vendor agent. Apply it when you create the sandbox:
+#
+#   openshell sandbox create --policy sandbox-policy.yaml ...
+#
+# declared_tools is step 1 of the middleware's check order: any tool not listed here is
+# refused as tool_not_in_plan before the plan or the ArmorIQ policy is consulted.
+# offline/standin.mjs reads this file.
+network_middlewares:
+  armoriq:
+    name: ArmorIQ intent enforcement
+    middleware: armoriq-intent
+    order: 10
+    on_error: fail_closed
+    config:
+      agent_id: "ledgerline-invoice-reconciler"
+      declared_tools: ["list_open_invoices", "match_invoice_to_po", "post_journal_entry"]
+      # Uncomment both only when the middleware runs with -capture-plan:
+      # model_hosts: ["api.openai.com"]
+      # require_captured_plan: true
+    endpoints:
+      include: ["erp-mcp.acme.internal"]

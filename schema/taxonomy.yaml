@@ -114,6 +114,8 @@ products:
     label: ArmorCodex
   intent-gateway:
     label: Intent Gateway
+  intent-container:
+    label: Intent Container
 
 use_cases:
   devtools:
