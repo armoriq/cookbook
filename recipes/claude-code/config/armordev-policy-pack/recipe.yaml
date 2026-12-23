@@ -9,6 +9,6 @@ products: [armorclaude, armorcodex, policies, approvals]
 use_case: coding-agent
 tags: [policy-pack, secrets, git, shell, publishing]
 demonstrates: [allow, hold, block]
-authors: [Naveen-6087]
+authors: [armoriq]
 secondary:
   frameworks: [codex]

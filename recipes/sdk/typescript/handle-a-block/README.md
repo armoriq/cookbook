@@ -2,7 +2,7 @@
 
 A step by step guide to the ArmorIQ TypeScript SDK with no framework at all: a hand written agent loop that plans, mints an intent token, and invokes each tool call through ArmorIQ. It is the template to copy when your agent has no framework, or when you want to see exactly what the framework adapters do for you.
 
-Ported from the Python recipe [`sdk/python/handle-a-block`](https://github.com/Naveen-6087/aiq101/tree/main/cookbook/recipes/sdk/python/handle-a-block) by Naveen-6087. The story, tool names, policy rules, and planted data are the same; see *Differences from the Python version* for what had to change.
+Ported from the Python recipe [`sdk/python/handle-a-block`](../../../sdk/python/handle-a-block/). The story, tool names, policy rules, and planted data are the same; see *Differences from the Python version* for what had to change.
 
 The other half of the recipe is what happens when ArmorIQ says no. Most examples stop at the first `PolicyBlockedException`. This one keeps going: it re-plans around a blocked tool, stops cleanly when a human rejects a held call, signs a new plan when the agent drifts from the old one, and mints a fresh token when the old one runs out.
 

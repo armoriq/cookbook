@@ -2,8 +2,6 @@
 
 A step by step guide to dropping ArmorIQ into a real LangChain tool calling agent with the SDK's shipped `ArmorIQLangChain` integration, not a hand rolled enforcement loop. Every tool call the model chooses goes through ArmorIQ's plan, token, policy, and audit pipeline via one extra callback passed at invocation time.
 
-Adapted from the [langchain-tool-agent demo](https://github.com/Naveen-6087/aiq-demos/tree/main/demos/langchain-tool-agent) by Naveen-6087.
-
 ## What you'll build
 
 A weather assistant. Ask it what the weather is like somewhere, and it searches for the place, then fetches current conditions for the coordinates it gets back. That is two sequential tool calls chosen by the model itself, each checked by ArmorIQ before it runs.

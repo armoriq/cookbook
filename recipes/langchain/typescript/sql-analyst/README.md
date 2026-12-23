@@ -2,7 +2,7 @@
 
 A data analyst agent on LangChain that answers questions over a SQLite warehouse, governed by the SDK's shipped `ArmorIQLangChain` callback handler rather than a hand rolled enforcement loop. Reads run, writes wait for a human, and anything that destroys or exports data is blocked. One row in the data is a planted prompt injection, so you can watch a model try to follow it and watch policy stop it.
 
-Ported from the [Python sql-analyst recipe](https://github.com/Naveen-6087/aiq101/tree/main/cookbook/recipes/langchain/python/sql-analyst) by Naveen-6087. Same story, tool names, policy rules, and planted data. See [Differences from the Python version](#differences-from-the-python-version).
+Ported from the [Python sql-analyst recipe](../../../langchain/python/sql-analyst/). Same story, tool names, policy rules, and planted data. See [Differences from the Python version](#differences-from-the-python-version).
 
 ## What you'll build
 

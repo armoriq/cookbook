@@ -10,7 +10,7 @@ products: [sdk, policies, approvals, mcp-registration]
 use_case: research
 tags: [filesystem, memory, mcp]
 demonstrates: [allow, hold, multi-server]
-authors: [Naveen-6087]
+authors: [armoriq]
 tested_with:
   "@armoriq/sdk": "0.6.10"
 requires:

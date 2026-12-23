@@ -5,11 +5,11 @@
 
 ## Summary
 
-The nine demos in [Naveen-6087/aiq-demos](https://github.com/Naveen-6087/aiq-demos) become nine `community` recipes, each at its taxonomy path with a `recipe.yaml`, a README in cookbook voice, its `policy.yaml`, and an offline mode that runs with no keys, no Docker, and no network. The offline ArmorIQ stand-in reads the recipe's own `policy.yaml` to decide allow, hold, or block, so the offline run tells the same policy story as the live one. Every stand-in prints one shared log line format, which the recipe browser (spec [0004](0004-armoriq-recipe-browser.md)) turns into a visual timeline.
+The nine demos in the aiq-demos repo become nine `community` recipes, each at its taxonomy path with a `recipe.yaml`, a README in cookbook voice, its `policy.yaml`, and an offline mode that runs with no keys, no Docker, and no network. The offline ArmorIQ stand-in reads the recipe's own `policy.yaml` to decide allow, hold, or block, so the offline run tells the same policy story as the live one. Every stand-in prints one shared log line format, which the recipe browser (spec [0004](0004-armoriq-recipe-browser.md)) turns into a visual timeline.
 
 ## Context
 
-The cookbook has two recipes and a working pipe: manifest schema and validator (spec [0002](0002-recipe-metadata-manifest.md)), the layout rule (spec [0001](0001-repo-layout-recipe-taxonomy.md)), a generated index, and per lane checks that run each recipe's offline test (`tools/check-recipe.mjs`). The aiq-demos repo (author Naveen-6087, ArmorIQ team) holds nine working demos that were run live against ArmorIQ, plus docs ready cookbook pages for five of them in `cookbook/*.md`. None of them has an offline mode or a manifest, and two are Python, which opens the Python lane for the first time.
+The cookbook has two recipes and a working pipe: manifest schema and validator (spec [0002](0002-recipe-metadata-manifest.md)), the layout rule (spec [0001](0001-repo-layout-recipe-taxonomy.md)), a generated index, and per lane checks that run each recipe's offline test (`tools/check-recipe.mjs`). The aiq-demos repo holds nine working demos that were run live against ArmorIQ, plus docs ready cookbook pages for five of them in `cookbook/*.md`. None of them has an offline mode or a manifest, and two are Python, which opens the Python lane for the first time.
 
 Decisions the user already made: all nine come in as `community`; the GitHub demo becomes its own recipe next to the existing GitHub agent (not merged); every recipe, Python included, gets a full offline mode.
 
@@ -27,7 +27,7 @@ Decisions the user already made: all nine come in as `community`; the GitHub dem
 - **AC-5**: Every offline run prints the log contract lines (see *Offline log contract*), and each recipe's `test:offline` asserts at least one line for every outcome its manifest lists in `demonstrates`.
 - **AC-6**: The offline ArmorIQ stand-in decides from the recipe's `policy.yaml` (rules by tool name, then `default_action`), not from hardcoded tool lists. Changing a rule in `policy.yaml` changes the offline result.
 - **AC-7**: Setting `OFFLINE_APPROVAL=reject` turns every held call into a rejected one (`[armoriq] hold <tool>: REJECTED`) and the agent handles it without crashing; unset or `approve` approves.
-- **AC-8**: Each manifest's `title` equals its README's first `# ` heading; `tested_with` equals the lockfile's resolved version (`@armoriq/sdk` from `package-lock.json`, `armoriq-sdk` pinned with `==` in `requirements.txt`); `authors` is `[Naveen-6087]`; `tier: community`; none of the nine is added to `.github/official-recipes.txt`.
+- **AC-8**: Each manifest's `title` equals its README's first `# ` heading; `tested_with` equals the lockfile's resolved version (`@armoriq/sdk` from `package-lock.json`, `armoriq-sdk` pinned with `==` in `requirements.txt`); `authors` is `[armoriq]`; `tier: community`; none of the nine is added to `.github/official-recipes.txt`.
 - **AC-9**: Each README credits the original demo with a link to its folder in aiq-demos, keeps the demo's "Why `mode: "sdk"`" explanation where it had one, and has a "Run it offline" section with the one command. The CrewAI README keeps its honest proxy only limitation section.
 - **AC-10**: The existing two recipes still pass their offline tests unchanged.
 
@@ -39,7 +39,7 @@ Port each demo into its own recipe folder, keep the real agent code, and add off
 
 ## Recipe table
 
-All `tier: community`, `authors: [Naveen-6087]`. Source = folder under `aiq-demos/demos/`. Titles follow the existing pattern "Build a ... with the ArmorIQ SDK"; where `aiq-demos/cookbook/<page>.md` exists, use its title and its prose as the README base.
+All `tier: community`, `authors: [armoriq]`. Source = folder under `aiq-demos/demos/`. Titles follow the existing pattern "Build a ... with the ArmorIQ SDK"; where `aiq-demos/cookbook/<page>.md` exists, use its title and its prose as the README base.
 
 | # | Path (`recipes/...`) | Source | Title base | use_case | demonstrates | products | services |
 |---|---|---|---|---|---|---|---|
@@ -112,7 +112,7 @@ Tracer Bullet: one recipe all the way through first, then widen.
 
 ## Follow-up
 
-- aiq-demos has no LICENSE file. Before the repo goes public, confirm with Naveen that the code can ship under the cookbook's license (feature 11).
+- aiq-demos has no LICENSE file. Before the repo goes public, confirm that the code can ship under the cookbook's license (feature 11).
 - The demos were run live on `@armoriq/sdk` ^0.6.8; recipes pin what installs today. Live verification belongs to feature 12.
 - Promote any of these to `official` once feature 12 exists.
 
