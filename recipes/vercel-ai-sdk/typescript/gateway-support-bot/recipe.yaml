@@ -10,6 +10,6 @@ products: [intent-gateway, policies]
 use_case: support-ops
 tags: [vercel-ai-sdk, gateway, anthropic, claude, support-desk]
 demonstrates: [allow, block]
-authors: [Naveen-6087]
+authors: [armoriq]
 requires:
   services: [armoriq, anthropic]

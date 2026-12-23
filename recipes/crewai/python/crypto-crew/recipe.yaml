@@ -9,7 +9,7 @@ products: [sdk, mcp-registration]
 use_case: research
 tags: [crewai, crypto, coingecko, multi-agent]
 demonstrates: [allow]
-authors: [Naveen-6087]
+authors: [armoriq]
 tested_with:
   "armoriq-sdk": "0.6.10"
 requires:

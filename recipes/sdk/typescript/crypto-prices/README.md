@@ -2,8 +2,6 @@
 
 A step by step guide to a crypto prices assistant you can ask open ended questions, such as "what's SOL worth in EUR" or "how's Bitcoin doing today". Gemini plans the tool calls, a self built CoinGecko MCP server answers them, and ArmorIQ checks every call.
 
-Adapted from the [coingecko-crypto-agent demo](https://github.com/Naveen-6087/aiq-demos/tree/main/demos/coingecko-crypto-agent) by Naveen-6087.
-
 ## What you'll build
 
 ```

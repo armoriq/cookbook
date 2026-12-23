@@ -2,7 +2,7 @@
 
 A GitHub assistant planned by Gemini and governed by ArmorIQ. Reads (search, list, get file contents) are allowed. Writes (pull requests, file edits) are held until a human approves. `delete_repository` is blocked.
 
-Adapted from the [github-agent demo](https://github.com/Naveen-6087/aiq-demos/tree/main/demos/github-agent) by Naveen-6087. It sits next to the cookbook's read only GitHub agent and shows the other half: what happens when an agent can change things.
+It sits next to the cookbook's read only GitHub agent and shows the other half: what happens when an agent can change things.
 
 ## What you'll build
 
