@@ -9,7 +9,7 @@ products: [sdk, policies, approvals, mcp-registration]
 use_case: support-ops
 tags: [strands, support-desk, mcp, human-approval]
 demonstrates: [allow, hold, block, prompt-injection]
-authors: [Naveen-6087]
+authors: [armoriq]
 tested_with:
   "armoriq-sdk": "0.6.10"
 requires:

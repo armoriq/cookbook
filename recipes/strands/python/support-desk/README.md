@@ -2,8 +2,6 @@
 
 A step by step guide to dropping ArmorIQ into an AWS Strands Agents assistant with the SDK's shipped `ArmorIQStrands` integration, not a hand rolled enforcement loop. It is the Python counterpart to the LangChain recipe: the same idea of adding ArmorIQ to the framework you already use, in a domain built to show holds, approvals, and live enforcement events.
 
-Credit: this recipe comes from the [`strands-support-agent` demo](https://github.com/Naveen-6087/aiq-demos/tree/main/demos/strands-support-agent) in Naveen-6087/aiq-demos, and the guide text is adapted from that repo's Strands cookbook page.
-
 ## What you'll build
 
 A support-desk assistant that can look up a ticket, reply to it, issue a refund, or close an account:

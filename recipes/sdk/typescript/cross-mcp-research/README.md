@@ -2,8 +2,6 @@
 
 One agent, one signed ArmorIQ intent plan, spanning two different MCP servers: `filesystem` to read a source document, and `memory` to store and recall a summary in the knowledge graph.
 
-Ported from the [`cross-mcp-research-agent` demo](https://github.com/Naveen-6087/aiq-demos/tree/main/demos/cross-mcp-research-agent) by Naveen-6087.
-
 ## What it demonstrates
 
 A single MCP agent cannot show these:

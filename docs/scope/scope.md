@@ -176,7 +176,7 @@ Badges on each recipe README (language, framework, product, tier, tested SDK ver
 ## Slice 4: aiq-demos recipes and the ArmorIQ browser
 
 ### 20. aiq-demos recipes (9 community recipes) · in-progress
-Bring the nine demos from github.com/Naveen-6087/aiq-demos in as `community` recipes: filesystem notes, memory knowledge, cross MCP research, Postgres notes, crypto prices, GitHub write guard, LangChain weather (TS), Strands support desk (Python), CrewAI crypto crew (Python). Each runs offline, with the stand-in deciding from its own `policy.yaml`.
+Bring the nine demos from the aiq-demos repo in as `community` recipes: filesystem notes, memory knowledge, cross MCP research, Postgres notes, crypto prices, GitHub write guard, LangChain weather (TS), Strands support desk (Python), CrewAI crypto crew (Python). Each runs offline, with the stand-in deciding from its own `policy.yaml`.
 **Done when:** all 11 recipes pass `npm run check` and `npm run check:recipes` with no keys, and the index lists them.
 spec [0003](../specs/0003-aiq-demos-recipes.md) · code in `recipes/sdk/typescript/{filesystem-notes,memory-knowledge,cross-mcp-research,postgres-notes,crypto-prices,github-write-guard}/`, `recipes/langchain/typescript/weather-agent/`, `recipes/strands/python/support-desk/`, `recipes/crewai/python/crypto-crew/`
 - [x] Design it (spec): `/architect aiq-demos recipes`

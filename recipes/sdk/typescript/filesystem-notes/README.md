@@ -2,8 +2,6 @@
 
 A natural language notes assistant that talks to a `filesystem` MCP server, with every tool call gated by an ArmorIQ intent plan and policy. Reads go through. Writes wait for a human.
 
-Ported from the [`filesystem-notes-agent` demo](https://github.com/Naveen-6087/aiq-demos/tree/main/demos/filesystem-notes-agent) by Naveen-6087.
-
 ## What it demonstrates
 
 - Path scoped tool policy. Reads (`read_file`, `list_directory`, `search_files`, and the rest) are allowed automatically. Writes (`write_file`, `edit_file`, `move_file`, `create_directory`) are held for human approval.

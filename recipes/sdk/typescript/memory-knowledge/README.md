@@ -2,8 +2,6 @@
 
 A "remember this" and "what do you know about X" assistant backed by a `memory` MCP server (a knowledge graph), with ArmorIQ protecting the agent's long term memory from unattended writes and wipes.
 
-Ported from the [`memory-knowledge-agent` demo](https://github.com/Naveen-6087/aiq-demos/tree/main/demos/memory-knowledge-agent) by Naveen-6087.
-
 ## What it demonstrates
 
 - Tiered policy on a single MCP server. Reads (`search_nodes`, `open_nodes`, `read_graph`) are allowed. New facts (`create_entities`, `create_relations`, `add_observations`) are held for human review before they are trusted. Destructive calls (`delete_entities`, `delete_relations`, `delete_observations`) are blocked outright.
