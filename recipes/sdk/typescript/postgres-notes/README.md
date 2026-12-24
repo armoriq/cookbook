@@ -2,8 +2,6 @@
 
 A CLI agent that answers questions about a Postgres database in plain English, with every SQL query checked against your organization's policy, and held for human review, before it runs.
 
-Ported from the [`postgres-notes-agent` demo](https://github.com/Naveen-6087/aiq-demos/tree/main/demos/postgres-notes-agent) by Naveen-6087.
-
 ## What you'll build
 
 An agent that turns a goal like `"show me employee salaries"` into SQL and runs it through this loop:

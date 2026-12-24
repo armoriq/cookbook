@@ -2,7 +2,7 @@
 
 A step by step guide to dropping ArmorIQ into an AWS Strands Agents assistant written in TypeScript, with the SDK's shipped `ArmorIQStrands` integration, not a hand rolled enforcement loop. It is the TypeScript counterpart of the Python Strands recipe: the same idea of adding ArmorIQ to the framework you already use, in a domain built to show holds, approvals, and live enforcement events.
 
-Ported from the Python recipe [`strands/python/support-desk`](https://github.com/Naveen-6087/aiq101/tree/main/cookbook/recipes/strands/python/support-desk) by Naveen-6087. The tickets, tools, policy rules, and planted data are the same; see *Differences from the Python version* for what changed. The Strands Agents TypeScript SDK is in preview, so expect its API to move; this recipe pins `@strands-agents/sdk` 1.24.0.
+Ported from the Python recipe [`strands/python/support-desk`](../../../strands/python/support-desk/). The tickets, tools, policy rules, and planted data are the same; see *Differences from the Python version* for what changed. The Strands Agents TypeScript SDK is in preview, so expect its API to move; this recipe pins `@strands-agents/sdk` 1.24.0.
 
 ## What you'll build
 
