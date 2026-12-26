@@ -120,8 +120,9 @@ Use a personal or test organization, not production. Revoke the keys you used fo
    - `<language>` is the language of the entry point the README tells readers to run first: `python`, `typescript` (also used for plain JavaScript), or `config` when there is no real program.
    - `<slug>` names the scenario in at most four words, for example `support-desk` or `github-write-guard`. Never repeat the framework or the language.
    - Every segment is lowercase kebab case (`^[a-z0-9]+(-[a-z0-9]+)*$`), at most 40 characters.
-2. **Start from an existing recipe** in the same lane:
-   - No framework, TypeScript: `recipes/sdk/typescript/handle-a-block/`
+2. **Start from a template or an existing recipe** in the same lane:
+   - TypeScript: copy `templates/typescript/` (see `templates/README.md`). It runs offline before you change anything.
+   - No framework, TypeScript, a fuller example: `recipes/sdk/typescript/handle-a-block/`
    - No framework, Python: `recipes/sdk/python/handle-a-block/`
    - A framework integration: `recipes/langchain/python/sql-analyst/` or `recipes/strands/python/support-desk/`
    - A coding agent policy pack: `recipes/claude-code/config/armordev-policy-pack/`
