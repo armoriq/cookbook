@@ -1,6 +1,6 @@
 # Govern an OpenAI Agents SDK Agent with Intent Gateway in TypeScript
 
-Ported from the Python recipe [`openai-agents/python/gateway-monitor-to-enforce`](https://github.com/Naveen-6087/aiq101/tree/main/cookbook/recipes/openai-agents/python/gateway-monitor-to-enforce) by Naveen-6087. The story, tool names, policy rules, and planted data are the same; see *Differences from the Python version* for what changed.
+Ported from the Python recipe [`openai-agents/python/gateway-monitor-to-enforce`](../../../openai-agents/python/gateway-monitor-to-enforce/). The story, tool names, policy rules, and planted data are the same; see *Differences from the Python version* for what changed.
 
 A step by step guide to putting an OpenAI Agents SDK agent under ArmorIQ policy without adding an SDK, a wrapper, or a single line of enforcement code. The agent's OpenAI client points at Intent Gateway instead of OpenAI. You roll it out the way you would in production: record traffic first, then turn on Monitor mode to see what policy would do, then switch Monitor mode off and let the gateway enforce.
 

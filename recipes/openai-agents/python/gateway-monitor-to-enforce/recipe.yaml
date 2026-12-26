@@ -9,6 +9,6 @@ products: [intent-gateway, policies]
 use_case: finance
 tags: [openai-agents, gateway, monitor-mode, accounts-payable, rollout]
 demonstrates: [allow, block, monitor-mode]
-authors: [Naveen-6087]
+authors: [armoriq]
 requires:
   services: [armoriq, openai]

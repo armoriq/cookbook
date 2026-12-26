@@ -10,7 +10,7 @@ products: [sdk, policies, mcp-registration]
 use_case: research
 tags: [langchain, weather, mcp, callback-handler]
 demonstrates: [allow]
-authors: [Naveen-6087]
+authors: [armoriq]
 tested_with:
   "@armoriq/sdk": "0.6.10"
 requires:

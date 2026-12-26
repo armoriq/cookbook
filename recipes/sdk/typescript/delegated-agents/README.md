@@ -2,7 +2,7 @@
 
 A step by step guide to giving a sub-agent less authority than its parent. The incident lead holds an ArmorIQ intent token for the whole incident. It hands its log analyst a delegated token that only covers reading metrics and logs. Both agents carry the exact same toolbox, and when the analyst reaches for the restart button, ArmorIQ refuses it, even though the policy allows that restart and the lead makes it a minute later.
 
-Ported from the Python recipe [`crewai/python/delegated-crew`](https://github.com/Naveen-6087/aiq101/tree/main/cookbook/recipes/crewai/python/delegated-crew) by Naveen-6087. CrewAI has no JavaScript version, so this port drops the framework: a small agent loop calls the ArmorIQ client directly, which is the same governance code the Python recipe runs inside its CrewAI tools. See *Differences from the Python version*.
+Ported from the Python recipe [`crewai/python/delegated-crew`](../../../crewai/python/delegated-crew/). CrewAI has no JavaScript version, so this port drops the framework: a small agent loop calls the ArmorIQ client directly, which is the same governance code the Python recipe runs inside its CrewAI tools. See *Differences from the Python version*.
 
 ## What you'll build
 

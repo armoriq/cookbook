@@ -2,8 +2,6 @@
 
 A step by step guide to governing a CrewAI crew with `ArmorIQCrew`, the narrowest of ArmorIQ's four framework adapters, and the one where you should understand the trade off before you build anything.
 
-Credit: this recipe comes from the [`crewai-crypto-crew` demo](https://github.com/Naveen-6087/aiq-demos/tree/main/demos/crewai-crypto-crew) in Naveen-6087/aiq-demos, and the guide text is adapted from that repo's CrewAI cookbook page and demo README.
-
 > **Read this before the other steps.** `ArmorIQCrew` works differently from the Google ADK, Strands, and LangChain integrations. It has no `mode` option and is proxy only: it needs a network reachable MCP server, not a locally spawned one. See the Limitations section.
 
 ## What you'll build

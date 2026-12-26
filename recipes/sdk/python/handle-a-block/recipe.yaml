@@ -9,7 +9,7 @@ products: [sdk, policies, approvals, mcp-registration]
 use_case: devtools
 tags: [raw-loop, error-handling, release, mcp, human-approval]
 demonstrates: [allow, hold, block]
-authors: [Naveen-6087]
+authors: [armoriq]
 tested_with:
   "armoriq-sdk": "0.8.18"
 requires:
