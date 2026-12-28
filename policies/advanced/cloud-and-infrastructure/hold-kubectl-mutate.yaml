@@ -1,0 +1,36 @@
+id: hold-kubectl-mutate
+title: Hold kubectl mutate
+summary: kubectl changes wait.
+action: hold
+tier: advanced
+group: cloud-and-infrastructure
+applies_to:
+  - Bash
+why: Agents with a live kubeconfig can change production
+setting: false
+rule_builder:
+  - '**Name:** `hold-kubectl-mutate`. **Description:** kubectl changes wait.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Cluster changes need a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"kubectl\\s+(apply|create|patch|replace|scale|rollout|edit|set|label|annotate)"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-kubectl-mutate
+    description: 'kubectl changes wait'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: 'kubectl\s+(apply|create|patch|replace|scale|rollout|edit|set|label|annotate)'
+            reason: 'Cluster changes need a human'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

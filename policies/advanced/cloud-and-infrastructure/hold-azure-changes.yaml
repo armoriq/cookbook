@@ -1,0 +1,36 @@
+id: hold-azure-changes
+title: Hold azure changes
+summary: Azure CLI create and delete calls wait.
+action: hold
+tier: advanced
+group: cloud-and-infrastructure
+applies_to:
+  - Bash
+why: Same pattern as AWS
+setting: false
+rule_builder:
+  - '**Name:** `hold-azure-changes`. **Description:** Azure CLI create and delete calls wait.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Azure changes need a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"az\\s+.*\\s(create|delete|update)(\\s|$)"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-azure-changes
+    description: 'Azure CLI create and delete calls wait'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: 'az\s+.*\s(create|delete|update)(\s|$)'
+            reason: 'Azure changes need a human'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

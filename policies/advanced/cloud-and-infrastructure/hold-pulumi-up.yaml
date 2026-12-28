@@ -1,0 +1,36 @@
+id: hold-pulumi-up
+title: Hold pulumi up
+summary: pulumi up waits.
+action: hold
+tier: advanced
+group: cloud-and-infrastructure
+applies_to:
+  - Bash
+why: Same as terraform apply
+setting: false
+rule_builder:
+  - '**Name:** `hold-pulumi-up`. **Description:** pulumi up waits.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Infrastructure changes need a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"pulumi\\s+up"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-pulumi-up
+    description: 'pulumi up waits'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: 'pulumi\s+up'
+            reason: 'Infrastructure changes need a human'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.
