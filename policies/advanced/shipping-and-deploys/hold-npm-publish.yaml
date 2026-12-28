@@ -1,0 +1,36 @@
+id: hold-npm-publish
+title: Hold npm publish
+summary: Publishing to npm waits.
+action: hold
+tier: advanced
+group: shipping-and-deploys
+applies_to:
+  - Bash
+why: A publish cannot be fully undone
+setting: false
+rule_builder:
+  - '**Name:** `hold-npm-publish`. **Description:** Publishing to npm waits.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Publishing a package needs a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"(npm|pnpm|yarn|bun)\\s+publish"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-npm-publish
+    description: 'Publishing to npm waits'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: '(npm|pnpm|yarn|bun)\s+publish'
+            reason: 'Publishing a package needs a human'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

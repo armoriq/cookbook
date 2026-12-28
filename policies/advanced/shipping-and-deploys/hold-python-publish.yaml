@@ -1,0 +1,36 @@
+id: hold-python-publish
+title: Hold python publish
+summary: Publishing to PyPI waits.
+action: hold
+tier: advanced
+group: shipping-and-deploys
+applies_to:
+  - Bash
+why: Same as npm
+setting: false
+rule_builder:
+  - '**Name:** `hold-python-publish`. **Description:** Publishing to PyPI waits.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Publishing a package needs a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"twine\\s+upload|poetry\\s+publish|uv\\s+publish|flit\\s+publish"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-python-publish
+    description: 'Publishing to PyPI waits'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: 'twine\s+upload|poetry\s+publish|uv\s+publish|flit\s+publish'
+            reason: 'Publishing a package needs a human'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

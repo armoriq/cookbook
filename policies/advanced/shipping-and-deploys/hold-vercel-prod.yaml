@@ -1,0 +1,36 @@
+id: hold-vercel-prod
+title: Hold vercel prod
+summary: Vercel production deploys wait.
+action: hold
+tier: advanced
+group: shipping-and-deploys
+applies_to:
+  - Bash
+why: Ship to users only after a human says go
+setting: false
+rule_builder:
+  - '**Name:** `hold-vercel-prod`. **Description:** Vercel production deploys wait.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Production deploys need a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"vercel\\s+.*--prod|vercel\\s+deploy\\s+--prod|vercel\\s+promote"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-vercel-prod
+    description: 'Vercel production deploys wait'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: 'vercel\s+.*--prod|vercel\s+deploy\s+--prod|vercel\s+promote'
+            reason: 'Production deploys need a human'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

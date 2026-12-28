@@ -1,0 +1,36 @@
+id: hold-netlify-prod
+title: Hold netlify prod
+summary: Netlify production deploys wait.
+action: hold
+tier: advanced
+group: shipping-and-deploys
+applies_to:
+  - Bash
+why: Same as Vercel
+setting: false
+rule_builder:
+  - '**Name:** `hold-netlify-prod`. **Description:** Netlify production deploys wait.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Production deploys need a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"netlify\\s+deploy\\s+.*--prod"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-netlify-prod
+    description: 'Netlify production deploys wait'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: 'netlify\s+deploy\s+.*--prod'
+            reason: 'Production deploys need a human'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

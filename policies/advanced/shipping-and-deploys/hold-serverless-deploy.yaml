@@ -1,0 +1,36 @@
+id: hold-serverless-deploy
+title: Hold serverless deploy
+summary: Serverless and SAM deploys wait.
+action: hold
+tier: advanced
+group: shipping-and-deploys
+applies_to:
+  - Bash
+why: Deploys cloud resources directly
+setting: false
+rule_builder:
+  - '**Name:** `hold-serverless-deploy`. **Description:** Serverless and SAM deploys wait.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Deploys need a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"(serverless|sls)\\s+deploy|sam\\s+deploy|cdk\\s+deploy"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-serverless-deploy
+    description: 'Serverless and SAM deploys wait'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: '(serverless|sls)\s+deploy|sam\s+deploy|cdk\s+deploy'
+            reason: 'Deploys need a human'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.
