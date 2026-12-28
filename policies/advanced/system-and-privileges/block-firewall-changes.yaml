@@ -12,7 +12,7 @@ rule_builder:
   - '**Name:** `block-firewall-changes`. **Description:** Blocks firewall changes.'
   - '**Applies to:** All my agents.'
   - '**Add rule.** Tool: `Bash`. Action: **Block**. Reason: Firewall changes are blocked.'
-  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"\\b(ufw|iptables|nft|pfctl)\\s"`. Press **Set condition**.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"(^|[;&|]\\s*|sudo\\s+)(ufw|iptables|nft|pfctl)\\s"`. Press **Set condition**.'
   - Leave **Any other tool** on **Allow**.
 yaml: |
   apiVersion: armor.io/v2
@@ -31,6 +31,6 @@ yaml: |
           - action: block
             when:
               args.command:
-                matches: '\b(ufw|iptables|nft|pfctl)\s'
+                matches: '(^|[;&|]\s*|sudo\s+)(ufw|iptables|nft|pfctl)\s'
             reason: 'Firewall changes are blocked'
 other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

@@ -12,7 +12,7 @@ rule_builder:
   - '**Name:** `hold-kubectl-delete`. **Description:** kubectl delete waits.'
   - '**Applies to:** All my agents.'
   - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Deleting cluster resources needs a human.'
-  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"kubectl\\s+delete"`. Press **Set condition**.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"kubectl\\s+(-{1,2}[\\w-]+(=\\S+|\\s+\\S+)?\\s+)*delete\\b"`. Press **Set condition**.'
   - Leave **Any other tool** on **Allow**.
 yaml: |
   apiVersion: armor.io/v2
@@ -24,6 +24,9 @@ yaml: |
     org: "*"
   spec:
     expiresAt: never
+    approvalDefaults:
+      approvers: 1
+      anyMember: true
     tools:
       default: allow
       rules:
@@ -31,6 +34,6 @@ yaml: |
           - action: hold
             when:
               args.command:
-                matches: 'kubectl\s+delete'
+                matches: 'kubectl\s+(-{1,2}[\w-]+(=\S+|\s+\S+)?\s+)*delete\b'
             reason: 'Deleting cluster resources needs a human'
 other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.
