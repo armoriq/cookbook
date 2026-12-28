@@ -3,7 +3,9 @@
 It decides allow, hold or block from this recipe's own policy.yaml: a rule that names the
 tool wins, otherwise default_action applies. Every decision prints one line in the shared
 "[armoriq] ..." log format (spec 0003). It implements the session surface agent.py calls:
-start_plan, check, await_approval, report, close.
+start_plan, check, await_approval, report, close. OFFLINE_PLAN=refuse makes start_plan raise,
+the way the real SDK does when ArmorIQ is unreachable or refuses the plan, so the test can
+prove the graph fails closed.
 """
 
 import json
@@ -12,6 +14,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import yaml
+from armoriq_sdk.exceptions import ArmorIQException
 
 POLICY_PATH = Path(__file__).resolve().parent.parent / "policy.yaml"
 
@@ -45,6 +48,8 @@ class StandInSession:
         self._holds = {}
 
     def start_plan(self, tool_calls, goal=None):
+        if os.environ.get("OFFLINE_PLAN") == "refuse":
+            raise ArmorIQException("ArmorIQ is unreachable (offline stand-in, OFFLINE_PLAN=refuse)")
         names = ", ".join(call["name"] for call in tool_calls)
         log(f"plan: {goal or 'agent turn'} -> {names}")
         self.last_plan_start = "offline"
