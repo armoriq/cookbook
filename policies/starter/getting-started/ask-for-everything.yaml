@@ -22,5 +22,8 @@ yaml: |
     org: "*"
   spec:
     expiresAt: never
+    approvalDefaults:
+      approvers: 1
+      anyMember: true
     tools:
       default: hold
