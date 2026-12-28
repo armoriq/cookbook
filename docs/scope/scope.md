@@ -36,6 +36,10 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 19 | Public launch | Launch | planned |
 | 20 | aiq-demos recipes (9 community recipes) | Slice 4 | in-progress |
 | 21 | ArmorIQ restyle of the recipe browser | Slice 4 | in-progress |
+| 22 | Policy library data (147 policies as data) | Slice 5 | in-progress |
+| 23 | Per plugin tool names (waits on the agents doc) | Slice 5 | planned |
+| 24 | Policy library UI (browse, filter, search, copy) | Slice 5 | in-progress |
+| 25 | Policy library CI checks and index | Slice 5 | planned |
 
 ## Already here
 
@@ -201,6 +205,39 @@ spec [0004](../specs/0004-armoriq-recipe-browser.md) · code in `tools/server.mj
   - [x] Theme, a11y, path check, hand check in a real browser
 - [ ] Verify it: `/check verify armoriq recipe browser`
 - [ ] Test it: `/test armoriq recipe browser`
+
+## Slice 5: Policy library for the Armor plugins
+
+Source content: `armoriq-cookbook-all-policies.md` (147 policies: 32 starter in 7 groups, 115 advanced in 11 categories; 55 block, 85 hold, 7 allow). Written for ArmorClaude and mapped to the other plugins.
+
+### 22. Policy library data (147 policies as data) · in-progress
+Turn the 147 policies into one structured entry each (id, title, summary, action, applies to, why, tier starter or advanced, category, rule builder steps, YAML), so the UI, the search, and CI all read the same source and nothing is hand copied from the long markdown file.
+**Done when:** all 147 entries exist as data, every YAML block parses, and the count and categories match the source file.
+spec [0005](../specs/0005-policy-library.md) (covers 22 and 24)
+- [x] Design it (spec): `/architect policy library data`
+- [ ] Build it: `/develop policy library`
+  - [ ] Schema, taxonomy, validator checks (AC-2, AC-3, AC-10)
+  - [ ] Tracer: one policy through server and a minimal Policies view (AC-4, AC-7, AC-12)
+  - [ ] Import all 147 policies from the source file (AC-1)
+- [ ] Verify it: `/check verify policy library`
+- [ ] Test it: `/test policy library`
+
+### 23. Per plugin tool names (waits on the agents doc) · needs a decision
+The policies are the same for all four plugins, so v1 shows the source's short note per policy (`bash` for OpenCode, `run_command` for Antigravity, and so on). Once you send the "Policies across agents" doc, turn the note into structured tool names.
+**Done when:** the doc's mapping is in the data and the UI shows the right tool names per plugin.
+- [ ] Design it (spec): `/architect per plugin tool names` (after the doc arrives)
+
+### 24. Policy library UI (browse, filter, search, copy) · in-progress
+A Policies area in the recipe browser in the ArmorIQ design system, consistent with spec 0004: a plugin switcher, filters for category, action (block, hold, allow), and starter or advanced, instant search, and a policy view with Rule builder steps, YAML, and a copy button.
+**Done when:** you can find any of the 147 policies by filter or search in a few clicks and copy its YAML. Light and dark both work.
+spec [0005](../specs/0005-policy-library.md) (built together with 22)
+- [x] Design it (spec): covered by spec 0005
+- [ ] Build it: milestones 4 to 6 of `/develop policy library` (rail and filters, detail view, polish)
+
+### 25. Policy library CI checks and index
+Validate the policy data on every PR (schema, YAML parses, unique ids, known categories) and list the library in the generated README index.
+**Done when:** a malformed policy fails CI with the file and field named, and the README links to the library.
+- [ ] Build it: `/develop policy library ci checks and index`
 
 ## Launch
 
