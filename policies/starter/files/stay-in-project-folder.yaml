@@ -1,0 +1,15 @@
+id: stay-in-project-folder
+title: Stay in project folder
+summary: The agent cannot touch files outside the project.
+action: block
+tier: starter
+group: files
+applies_to:
+  - Policy setting
+why: Protects the rest of your computer
+setting: true
+rule_builder:
+  - '**Name:** `stay-in-project-folder`. **Description:** The agent cannot touch files outside the project.'
+  - '**Applies to:** All my agents.'
+  - Add no tool rules. Leave **Any other tool** on **Allow**.
+  - 'Open **Files tab** and set **Allow file access outside the workspace** to: No.'

@@ -1,0 +1,32 @@
+id: ask-before-creating-files
+title: Ask before creating files
+summary: Creating or overwriting a file waits for approval.
+action: hold
+tier: starter
+group: files
+applies_to:
+  - Write
+why: Stops the agent from overwriting a file in one step
+setting: false
+rule_builder:
+  - '**Name:** `ask-before-creating-files`. **Description:** Creating or overwriting a file waits for approval.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Write`. Action: **Hold for approval**. Reason: New files need your approval.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: ask-before-creating-files
+    description: 'Creating or overwriting a file waits for approval'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Write:
+          - action: hold
+            reason: 'New files need your approval'
+other_agents: OpenCode uses `read` and `edit`, Antigravity uses `read_file`, and Codex edits with `apply_patch` and reads through the shell, so pair this with the matching shell rule.
