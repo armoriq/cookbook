@@ -1,0 +1,36 @@
+id: hold-registry-change
+title: Hold registry change
+summary: Changing the package registry waits.
+action: hold
+tier: advanced
+group: remote-code-and-supply-chain
+applies_to:
+  - Bash
+why: Points installs at a server that can serve anything
+setting: false
+rule_builder:
+  - '**Name:** `hold-registry-change`. **Description:** Changing the package registry waits.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Registry changes need a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"npm\\s+config\\s+set\\s+registry|--registry\\s+https?://|--index-url\\s+https?://|--extra-index-url"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-registry-change
+    description: 'Changing the package registry waits'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: 'npm\s+config\s+set\s+registry|--registry\s+https?://|--index-url\s+https?://|--extra-index-url'
+            reason: 'Registry changes need a human'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

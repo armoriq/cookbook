@@ -1,0 +1,36 @@
+id: hold-new-npm-dependency
+title: Hold new npm dependency
+summary: Adding a new JS dependency waits for approval.
+action: hold
+tier: advanced
+group: remote-code-and-supply-chain
+applies_to:
+  - Bash
+why: Agents add packages freely, including typosquats and hallucinated names
+setting: false
+rule_builder:
+  - '**Name:** `hold-new-npm-dependency`. **Description:** Adding a new JS dependency waits for approval.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: New dependencies need a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"(npm\\s+(install|i|add)|pnpm\\s+add|yarn\\s+add|bun\\s+add)\\s+[^-\\s]"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-new-npm-dependency
+    description: 'Adding a new JS dependency waits for approval'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: '(npm\s+(install|i|add)|pnpm\s+add|yarn\s+add|bun\s+add)\s+[^-\s]'
+            reason: 'New dependencies need a human'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

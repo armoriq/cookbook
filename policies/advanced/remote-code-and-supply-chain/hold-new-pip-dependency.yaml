@@ -1,0 +1,36 @@
+id: hold-new-pip-dependency
+title: Hold new pip dependency
+summary: Installing a Python package by name waits.
+action: hold
+tier: advanced
+group: remote-code-and-supply-chain
+applies_to:
+  - Bash
+why: Same supply chain risk as npm
+setting: false
+rule_builder:
+  - '**Name:** `hold-new-pip-dependency`. **Description:** Installing a Python package by name waits.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: New Python packages need a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"(pip3?|uv\\s+pip|poetry)\\s+(install|add)\\s+[a-zA-Z]"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-new-pip-dependency
+    description: 'Installing a Python package by name waits'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: '(pip3?|uv\s+pip|poetry)\s+(install|add)\s+[a-zA-Z]'
+            reason: 'New Python packages need a human'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

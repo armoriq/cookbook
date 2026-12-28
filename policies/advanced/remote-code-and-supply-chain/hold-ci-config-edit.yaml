@@ -1,0 +1,45 @@
+id: hold-ci-config-edit
+title: Hold CI config edit
+summary: Edits to CI pipelines wait for approval.
+action: hold
+tier: advanced
+group: remote-code-and-supply-chain
+applies_to:
+  - Edit
+  - Write
+why: CI runs with deploy keys and secrets
+setting: false
+rule_builder:
+  - '**Name:** `hold-ci-config-edit`. **Description:** Edits to CI pipelines wait for approval.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Edit`. Action: **Hold for approval**. Reason: CI changes need a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.file_path`. Operator: `matches`. Value (JSON): `"\\.github/workflows/|\\.gitlab-ci\\.yml$|\\.circleci/|Jenkinsfile$|bitbucket-pipelines\\.yml$"`. Press **Set condition**.'
+  - '**Add rule.** Tool: `Write`. Action: **Hold for approval**. Reason: CI changes need a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.file_path`. Operator: `matches`. Value (JSON): `"\\.github/workflows/|\\.gitlab-ci\\.yml$|\\.circleci/|Jenkinsfile$|bitbucket-pipelines\\.yml$"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-ci-config-edit
+    description: 'Edits to CI pipelines wait for approval'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Edit:
+          - action: hold
+            when:
+              args.file_path:
+                matches: '\.github/workflows/|\.gitlab-ci\.yml$|\.circleci/|Jenkinsfile$|bitbucket-pipelines\.yml$'
+            reason: 'CI changes need a human'
+        Write:
+          - action: hold
+            when:
+              args.file_path:
+                matches: '\.github/workflows/|\.gitlab-ci\.yml$|\.circleci/|Jenkinsfile$|bitbucket-pipelines\.yml$'
+            reason: 'CI changes need a human'
+other_agents: OpenCode uses `read` and `edit`, Antigravity uses `read_file`, and Codex edits with `apply_patch` and reads through the shell, so pair this with the matching shell rule.

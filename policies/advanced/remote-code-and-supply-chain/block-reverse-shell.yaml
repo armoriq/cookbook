@@ -1,0 +1,36 @@
+id: block-reverse-shell
+title: Block reverse shell
+summary: Blocks common reverse shell patterns.
+action: block
+tier: advanced
+group: remote-code-and-supply-chain
+applies_to:
+  - Bash
+why: No legitimate coding task opens a reverse shell
+setting: false
+rule_builder:
+  - '**Name:** `block-reverse-shell`. **Description:** Blocks common reverse shell patterns.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Block**. Reason: Reverse shells are blocked.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"/dev/tcp/|nc\\s+.*-e\\s|ncat\\s+.*-e\\s|bash\\s+-i\\s+>&|socat\\s+.*exec"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: block-reverse-shell
+    description: 'Blocks common reverse shell patterns'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: block
+            when:
+              args.command:
+                matches: '/dev/tcp/|nc\s+.*-e\s|ncat\s+.*-e\s|bash\s+-i\s+>&|socat\s+.*exec'
+            reason: 'Reverse shells are blocked'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

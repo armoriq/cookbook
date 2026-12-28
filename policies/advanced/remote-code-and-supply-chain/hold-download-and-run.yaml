@@ -1,0 +1,36 @@
+id: hold-download-and-run
+title: Hold download and run
+summary: Downloading a binary and making it executable waits.
+action: hold
+tier: advanced
+group: remote-code-and-supply-chain
+applies_to:
+  - Bash
+why: Unverified binaries from the internet
+setting: false
+rule_builder:
+  - '**Name:** `hold-download-and-run`. **Description:** Downloading a binary and making it executable waits.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Running downloaded binaries needs a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"(curl|wget)\\s.*&&\\s*chmod\\s+\\+x"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-download-and-run
+    description: 'Downloading a binary and making it executable waits'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: '(curl|wget)\s.*&&\s*chmod\s+\+x'
+            reason: 'Running downloaded binaries needs a human'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

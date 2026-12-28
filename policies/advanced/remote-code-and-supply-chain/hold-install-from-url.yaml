@@ -1,0 +1,36 @@
+id: hold-install-from-url
+title: Hold install from URL
+summary: Installing packages from git or URLs waits.
+action: hold
+tier: advanced
+group: remote-code-and-supply-chain
+applies_to:
+  - Bash
+why: Skips the registry and any review it gives
+setting: false
+rule_builder:
+  - '**Name:** `hold-install-from-url`. **Description:** Installing packages from git or URLs waits.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Installing from URLs needs a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"(pip3?\\s+install|npm\\s+install|go\\s+install)\\s+.*(git\\+|https?://|github\\.com/)"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-install-from-url
+    description: 'Installing packages from git or URLs waits'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: '(pip3?\s+install|npm\s+install|go\s+install)\s+.*(git\+|https?://|github\.com/)'
+            reason: 'Installing from URLs needs a human'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

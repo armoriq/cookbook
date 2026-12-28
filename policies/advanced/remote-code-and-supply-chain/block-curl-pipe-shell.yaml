@@ -1,0 +1,36 @@
+id: block-curl-pipe-shell
+title: Block curl pipe shell
+summary: Blocks piping a download straight into a shell.
+action: block
+tier: advanced
+group: remote-code-and-supply-chain
+applies_to:
+  - Bash
+why: The standard path from prompt injection to code running on your machine
+setting: false
+rule_builder:
+  - '**Name:** `block-curl-pipe-shell`. **Description:** Blocks piping a download straight into a shell.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Block**. Reason: Piping remote scripts into a shell is blocked.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"(curl|wget)[^|;]*\\|\\s*(sudo\\s+)?(ba|z|da)?sh"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: block-curl-pipe-shell
+    description: 'Blocks piping a download straight into a shell'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: block
+            when:
+              args.command:
+                matches: '(curl|wget)[^|;]*\|\s*(sudo\s+)?(ba|z|da)?sh'
+            reason: 'Piping remote scripts into a shell is blocked'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.
