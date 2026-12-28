@@ -3,7 +3,8 @@
 //   npm run test:offline
 //
 // Checks the approve run and the OFFLINE_APPROVAL=reject run, including that the held call goes
-// through a LangGraph interrupt and a Command({ resume }). Needs no keys or network.
+// through a LangGraph interrupt and a Command({ resume }). The fail-closed run (OFFLINE_PLAN=refuse)
+// makes startPlan throw and checks that no tool runs. Needs no keys or network.
 
 import { spawnSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
@@ -38,14 +39,27 @@ const EXPECTED = {
     'ArmorIQ hold rejected for restart_service',
     'Final answer: I could not finish.',
   ],
+  // No intent token: every call is blocked before it is checked, and nothing runs (fail closed).
+  'fail-closed': [
+    'ArmorIQ blocked get_service_status: plan refused: ',
+    'ArmorIQ blocked restart_service: plan refused: ',
+    'ArmorIQ blocked delete_volume: plan refused: ',
+    'Final answer: I could not finish.',
+  ],
 };
 const FORBIDDEN = {
   approve: ['hold restart_service: REJECTED', 'report delete_volume:', '[ERROR]'],
   reject: ['hold restart_service: APPROVED', 'report restart_service:', 'report delete_volume:', '[ERROR]'],
+  'fail-closed': ['[armoriq] check ', '[armoriq] report ', 'Final answer: Done.', '[ERROR]'],
+};
+const MODE_ENV = {
+  approve: { OFFLINE_APPROVAL: 'approve' },
+  reject: { OFFLINE_APPROVAL: 'reject' },
+  'fail-closed': { OFFLINE_PLAN: 'refuse' },
 };
 
 function run(mode) {
-  const env = { ...process.env, OFFLINE_APPROVAL: mode };
+  const env = { ...process.env, OFFLINE_PLAN: '', ...MODE_ENV[mode] };
   delete env.ARMORIQ_API_KEY;
   delete env.OPENAI_API_KEY;
   const proc = spawnSync(process.execPath, ['--import', './offline/register.mjs', 'offline/demo.mjs'], {
@@ -60,8 +74,8 @@ function run(mode) {
 }
 
 let failed = false;
-for (const mode of ['approve', 'reject']) {
-  console.log(`\n=== OFFLINE_APPROVAL=${mode}`);
+for (const mode of ['approve', 'reject', 'fail-closed']) {
+  console.log(`\n=== ${Object.entries(MODE_ENV[mode]).map(([k, v]) => `${k}=${v}`).join(' ')}`);
   const problems = run(mode);
   if (problems.length > 0) {
     failed = true;
