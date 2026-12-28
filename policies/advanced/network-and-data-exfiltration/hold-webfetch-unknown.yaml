@@ -1,0 +1,35 @@
+id: hold-webfetch-unknown
+title: Hold webfetch unknown
+summary: Web fetches to non-https URLs wait.
+action: hold
+tier: advanced
+group: network-and-data-exfiltration
+applies_to:
+  - WebFetch
+why: Avoids downgrade and mixed content surprises
+setting: false
+rule_builder:
+  - '**Name:** `hold-webfetch-unknown`. **Description:** Web fetches to non-https URLs wait.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `WebFetch`. Action: **Hold for approval**. Reason: Plain HTTP fetches need a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.url`. Operator: `matches`. Value (JSON): `"^http://"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-webfetch-unknown
+    description: 'Web fetches to non-https URLs wait'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        WebFetch:
+          - action: hold
+            when:
+              args.url:
+                matches: '^http://'
+            reason: 'Plain HTTP fetches need a human'

@@ -1,0 +1,36 @@
+id: hold-tunnels
+title: Hold tunnels
+summary: Opening public tunnels waits.
+action: hold
+tier: advanced
+group: network-and-data-exfiltration
+applies_to:
+  - Bash
+why: Puts your dev server on the open internet
+setting: false
+rule_builder:
+  - '**Name:** `hold-tunnels`. **Description:** Opening public tunnels waits.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Exposing local ports publicly needs a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"\\b(ngrok|cloudflared\\s+tunnel|localtunnel|lt\\s+--port|tailscale\\s+funnel)\\b"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-tunnels
+    description: 'Opening public tunnels waits'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: '\b(ngrok|cloudflared\s+tunnel|localtunnel|lt\s+--port|tailscale\s+funnel)\b'
+            reason: 'Exposing local ports publicly needs a human'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

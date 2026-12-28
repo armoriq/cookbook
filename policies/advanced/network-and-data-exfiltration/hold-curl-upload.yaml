@@ -1,0 +1,36 @@
+id: hold-curl-upload
+title: Hold curl upload
+summary: Uploading files with curl waits.
+action: hold
+tier: advanced
+group: network-and-data-exfiltration
+applies_to:
+  - Bash
+why: Catches code or secrets being posted out
+setting: false
+rule_builder:
+  - '**Name:** `hold-curl-upload`. **Description:** Uploading files with curl waits.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Uploading local files needs a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"curl\\s+.*(-T\\s|--upload-file|-F\\s+\\S*=@|--data-binary\\s+@|-d\\s+@)"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-curl-upload
+    description: 'Uploading files with curl waits'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: 'curl\s+.*(-T\s|--upload-file|-F\s+\S*=@|--data-binary\s+@|-d\s+@)'
+            reason: 'Uploading local files needs a human'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.
