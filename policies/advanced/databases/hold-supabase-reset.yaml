@@ -1,0 +1,36 @@
+id: hold-supabase-reset
+title: Hold supabase reset
+summary: Supabase db reset waits.
+action: hold
+tier: advanced
+group: databases
+applies_to:
+  - Bash
+why: Wipes the linked database
+setting: false
+rule_builder:
+  - '**Name:** `hold-supabase-reset`. **Description:** Supabase db reset waits.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Database resets need a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"supabase\\s+db\\s+reset"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-supabase-reset
+    description: 'Supabase db reset waits'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: 'supabase\s+db\s+reset'
+            reason: 'Database resets need a human'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

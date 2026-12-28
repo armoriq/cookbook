@@ -1,0 +1,36 @@
+id: hold-sql-truncate
+title: Hold SQL truncate
+summary: TRUNCATE waits.
+action: hold
+tier: advanced
+group: databases
+applies_to:
+  - Bash
+why: Empties a table instantly
+setting: false
+rule_builder:
+  - '**Name:** `hold-sql-truncate`. **Description:** TRUNCATE waits.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Truncating tables needs a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"\\b(TRUNCATE|truncate)\\s"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-sql-truncate
+    description: 'TRUNCATE waits'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: '\b(TRUNCATE|truncate)\s'
+            reason: 'Truncating tables needs a human'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

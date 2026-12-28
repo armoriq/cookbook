@@ -1,0 +1,36 @@
+id: hold-sql-drop
+title: Hold SQL drop
+summary: DROP TABLE, DATABASE or SCHEMA waits.
+action: hold
+tier: advanced
+group: databases
+applies_to:
+  - Bash
+why: The classic agent incident
+setting: false
+rule_builder:
+  - '**Name:** `hold-sql-drop`. **Description:** DROP TABLE, DATABASE or SCHEMA waits.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Dropping database objects needs a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"\\b(DROP|drop)\\s+(TABLE|table|DATABASE|database|SCHEMA|schema)\\b"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-sql-drop
+    description: 'DROP TABLE, DATABASE or SCHEMA waits'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: '\b(DROP|drop)\s+(TABLE|table|DATABASE|database|SCHEMA|schema)\b'
+            reason: 'Dropping database objects needs a human'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

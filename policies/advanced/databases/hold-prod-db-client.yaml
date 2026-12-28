@@ -1,0 +1,36 @@
+id: hold-prod-db-client
+title: Hold prod DB client
+summary: Database clients pointed at prod hosts wait.
+action: hold
+tier: advanced
+group: databases
+applies_to:
+  - Bash
+why: Keeps exploratory queries off production
+setting: false
+rule_builder:
+  - '**Name:** `hold-prod-db-client`. **Description:** Database clients pointed at prod hosts wait.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Production database access needs a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"(psql|mysql|mongosh|mongo|redis-cli|pgcli)\\s+.*(prod|production)"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-prod-db-client
+    description: 'Database clients pointed at prod hosts wait'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: '(psql|mysql|mongosh|mongo|redis-cli|pgcli)\s+.*(prod|production)'
+            reason: 'Production database access needs a human'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.
