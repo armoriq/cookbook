@@ -11,6 +11,7 @@ import { spawn } from 'node:child_process';
 import yaml from 'js-yaml';
 import { root, recipeIds, recipeDir, loadTaxonomy, ALLOWLIST, readAllowlistLines } from './recipes.mjs';
 import { loadYaml } from '../schema/manifest.mjs';
+import { loadPolicies, loadPolicyTaxonomy } from './policies.mjs';
 
 const PORT = process.env.PORT || 3000;
 const STATIC_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'browser');
@@ -208,6 +209,15 @@ const server = http.createServer((req, res) => {
   }
 
   if (pathname === '/api/recipes') return json(res, 200, { recipes: getRecipes(), taxonomy: loadTaxonomy() });
+  if (pathname === '/api/policies') {
+    const list = loadPolicies().map(({ rule_builder, yaml: _y, ...meta }) => meta);
+    return json(res, 200, { policies: list, taxonomy: loadPolicyTaxonomy() });
+  }
+  if (pathname.startsWith('/api/policy-item/')) {
+    const [tier, id] = pathname.slice('/api/policy-item/'.length).split('/').map(decodeURIComponent);
+    const found = loadPolicies().find((p) => p.tier === tier && p.id === id);
+    return found ? json(res, 200, found) : json(res, 404, { error: 'Policy not found' });
+  }
   if (pathname === '/api/taxonomy') return json(res, 200, loadTaxonomy());
 
   if (pathname.startsWith('/api/recipe/')) {
