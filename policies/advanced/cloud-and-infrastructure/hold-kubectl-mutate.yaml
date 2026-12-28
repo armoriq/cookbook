@@ -12,7 +12,7 @@ rule_builder:
   - '**Name:** `hold-kubectl-mutate`. **Description:** kubectl changes wait.'
   - '**Applies to:** All my agents.'
   - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Cluster changes need a human.'
-  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"kubectl\\s+(apply|create|patch|replace|scale|rollout|edit|set|label|annotate)"`. Press **Set condition**.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"kubectl\\s+(-{1,2}[\\w-]+(=\\S+|\\s+\\S+)?\\s+)*(apply|create|patch|replace|scale|rollout|edit|set|label|annotate)\\b"`. Press **Set condition**.'
   - Leave **Any other tool** on **Allow**.
 yaml: |
   apiVersion: armor.io/v2
@@ -24,6 +24,9 @@ yaml: |
     org: "*"
   spec:
     expiresAt: never
+    approvalDefaults:
+      approvers: 1
+      anyMember: true
     tools:
       default: allow
       rules:
@@ -31,6 +34,6 @@ yaml: |
           - action: hold
             when:
               args.command:
-                matches: 'kubectl\s+(apply|create|patch|replace|scale|rollout|edit|set|label|annotate)'
+                matches: 'kubectl\s+(-{1,2}[\w-]+(=\S+|\s+\S+)?\s+)*(apply|create|patch|replace|scale|rollout|edit|set|label|annotate)\b'
             reason: 'Cluster changes need a human'
 other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.
