@@ -230,7 +230,6 @@
   }
 
   function renderRail() {
-    if (!$('#rail-list')) return;
     const list = state.recipes.filter(matches);
     $('#count').innerHTML = state.query
       ? `<span>${list.length} of ${state.recipes.length} match</span><button type="button" class="link-button" id="clear-filters">Clear</button>`
@@ -290,7 +289,6 @@
     view.innerHTML = `<div class="home">
       <section class="home-hero">
         <div class="home-hero-text">
-          <span class="eyebrow">ArmorIQ SDK and platform</span>
           <h1>Agents that ask before they act</h1>
           <p>Each recipe is a complete agent wired to ArmorIQ. Every tool call it makes is checked against a policy first. Pick one, read the guide, and run it right here with no keys or accounts.</p>
         </div>
@@ -302,7 +300,6 @@
         <div class="legend-item"><span class="legend-icon legend-icon--bad">${icon('block', 16)}</span><div><strong>Block</strong><span>It never runs, whatever the prompt says.</span></div></div>
       </section>
       <div class="home-toolbar">
-        <label class="aq-search home-search"><span class="icon-slot">${icon('search', 14)}</span><input id="home-search" type="search" placeholder="Search recipes" value="${esc(state.query)}" autocomplete="off" aria-label="Search recipes"></label>
         <div class="aq-segmented" role="radiogroup" aria-label="Language">
           ${langs.map((l) => `<button type="button" role="radio" data-lang="${l}" aria-checked="${lang === l}">${l === 'all' ? 'All languages' : esc(LANG_SHORT[l] || l)}</button>`).join('')}
         </div>
@@ -319,14 +316,6 @@
           : `<div class="aq-page-state">${stateArt('search', 'search')}<h2>No recipes match</h2><p>Try a different search term or language.</p></div>`
       }
     </div>`;
-    afterHome();
-  }
-
-  function afterHome() {
-    if (!state.refocus) return;
-    const el = $('#home-search');
-    if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
-    state.refocus = false;
   }
 
   function goHome({ push = true } = {}) {
@@ -898,15 +887,26 @@
   function bind() {
     document.querySelectorAll('[data-theme-set]').forEach((b) => b.addEventListener('click', () => setTheme(b.dataset.themeSet)));
     $('#btn-checks').addEventListener('click', runChecks);
-    $('#view').addEventListener('input', (e) => {
-      if (e.target.id !== 'home-search') return;
+    $('#search').addEventListener('input', (e) => {
       state.query = e.target.value;
-      state.refocus = true;
-      renderHome();
+      renderRail();
+      if (!state.selectedId) renderHome();
     });
     $('#brand-home').addEventListener('click', (e) => {
       e.preventDefault();
       goHome();
+    });
+    $('#count').addEventListener('click', (e) => {
+      if (e.target.id !== 'clear-filters') return;
+      state.query = '';
+      $('#search').value = '';
+      renderRail();
+      if (!state.selectedId) renderHome();
+    });
+    $('#rail-list').addEventListener('click', (e) => {
+      if (e.target.closest('[data-home]')) return goHome();
+      const b = e.target.closest('[data-id]');
+      if (b) selectRecipe(b.dataset.id);
     });
     $('#view').addEventListener('click', (e) => {
       if (e.target.closest('[data-home]')) {
@@ -970,7 +970,7 @@
       state.recipes = data.recipes;
       state.taxonomy = data.taxonomy;
     } catch (e) {
-      $('#view').innerHTML = `<div class="aq-page-state aq-page-state--error">${stateArt('failed', 'alert', 'sm')}<h2>Could not load recipes</h2><p>${esc(e)}</p></div>`;
+      $('#rail-list').innerHTML = `<div class="aq-page-state aq-page-state--error">${stateArt('failed', 'alert', 'sm')}<h2>Could not load recipes</h2><p>${esc(e)}</p></div>`;
       return;
     }
     renderRail();
