@@ -1,0 +1,15 @@
+id: hold-unreviewed-skills
+title: Hold unreviewed skills
+summary: Skills outside an approved list wait.
+action: hold
+tier: advanced
+group: agent-self-protection
+applies_to:
+  - Policy setting
+why: Skills run instructions and scripts from third parties
+setting: true
+rule_builder:
+  - '**Name:** `hold-unreviewed-skills`. **Description:** Skills outside an approved list wait.'
+  - '**Applies to:** All my agents.'
+  - Add no tool rules. Leave **Any other tool** on **Allow**.
+  - 'Open **Skills tab** and set **Skill default** to: hold, with your reviewed skills listed as allowed.'
