@@ -1,0 +1,31 @@
+id: ask-before-web-pages
+title: Ask before web pages
+summary: Fetching web pages waits for approval.
+action: hold
+tier: starter
+group: web
+applies_to:
+  - WebFetch
+why: You see every site the agent visits
+setting: false
+rule_builder:
+  - '**Name:** `ask-before-web-pages`. **Description:** Fetching web pages waits for approval.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `WebFetch`. Action: **Hold for approval**. Reason: Web access needs your approval.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: ask-before-web-pages
+    description: 'Fetching web pages waits for approval'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        WebFetch:
+          - action: hold
+            reason: 'Web access needs your approval'
