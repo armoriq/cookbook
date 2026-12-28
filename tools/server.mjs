@@ -199,7 +199,7 @@ function handleRun(recipeId, url, req, res) {
   });
 }
 
-const server = http.createServer((req, res) => {
+function handle(req, res) {
   const url = new URL(req.url, `http://${req.headers.host}`);
   const pathname = url.pathname;
 
@@ -274,6 +274,19 @@ const server = http.createServer((req, res) => {
 
   if (pathname.startsWith('/api/')) return json(res, 404, { error: 'Not found' });
   serveStatic(pathname, res);
+}
+
+// A malformed percent code in a URL (for example %E0%A4%A) makes decodeURIComponent throw.
+// Answer 400 instead of letting the error stop the server.
+const server = http.createServer((req, res) => {
+  try {
+    handle(req, res);
+  } catch (err) {
+    if (res.headersSent) return res.end();
+    if (err instanceof URIError) return json(res, 400, { error: 'Bad request' });
+    console.error(err);
+    return json(res, 500, { error: 'Server error' });
+  }
 });
 
 server.listen(PORT, () => {
