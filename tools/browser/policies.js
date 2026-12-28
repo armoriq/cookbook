@@ -225,7 +225,11 @@
     }
     render();
     const m = location.hash.match(/^#\/policies\/([^/]+\/[^/]+)$/);
-    if (m) openDrawer(decodeURIComponent(m[1]), { push: false });
+    if (m) {
+      let key = null;
+      try { key = decodeURIComponent(m[1]); } catch { /* a broken link just opens the list */ }
+      if (key) openDrawer(key, { push: false });
+    }
   }
 
   function bind() {
