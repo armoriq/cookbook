@@ -1,0 +1,36 @@
+id: block-force-push
+title: Block force push
+summary: Blocks git push --force and -f.
+action: block
+tier: advanced
+group: git
+applies_to:
+  - Bash
+why: Rewrites shared history and can erase teammates' commits
+setting: false
+rule_builder:
+  - '**Name:** `block-force-push`. **Description:** Blocks git push --force and -f.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Block**. Reason: Force push is blocked.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"git\\s+push\\s+.*(--force(\\s|$)|\\s-f(\\s|$))"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: block-force-push
+    description: 'Blocks git push --force and -f'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: block
+            when:
+              args.command:
+                matches: 'git\s+push\s+.*(--force(\s|$)|\s-f(\s|$))'
+            reason: 'Force push is blocked'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

@@ -1,0 +1,36 @@
+id: hold-tag-changes
+title: Hold tag changes
+summary: Pushing or deleting tags waits for approval.
+action: hold
+tier: advanced
+group: git
+applies_to:
+  - Bash
+why: Tags often trigger releases
+setting: false
+rule_builder:
+  - '**Name:** `hold-tag-changes`. **Description:** Pushing or deleting tags waits for approval.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Tag changes need a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"git\\s+push\\s+.*--tags|git\\s+tag\\s+-d"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-tag-changes
+    description: 'Pushing or deleting tags waits for approval'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: 'git\s+push\s+.*--tags|git\s+tag\s+-d'
+            reason: 'Tag changes need a human'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

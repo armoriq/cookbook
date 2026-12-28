@@ -1,0 +1,36 @@
+id: hold-force-with-lease
+title: Hold force with lease
+summary: Force push with lease waits for approval.
+action: hold
+tier: advanced
+group: git
+applies_to:
+  - Bash
+why: Safer than --force, still rewrites a remote branch
+setting: false
+rule_builder:
+  - '**Name:** `hold-force-with-lease`. **Description:** Force push with lease waits for approval.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Force push with lease needs a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"git\\s+push\\s+.*--force-with-lease"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-force-with-lease
+    description: 'Force push with lease waits for approval'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: 'git\s+push\s+.*--force-with-lease'
+            reason: 'Force push with lease needs a human'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

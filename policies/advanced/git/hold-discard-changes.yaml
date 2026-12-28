@@ -1,0 +1,36 @@
+id: hold-discard-changes
+title: Hold discard changes
+summary: Discarding all working changes waits for approval.
+action: hold
+tier: advanced
+group: git
+applies_to:
+  - Bash
+why: Wipes uncommitted edits across the repo
+setting: false
+rule_builder:
+  - '**Name:** `hold-discard-changes`. **Description:** Discarding all working changes waits for approval.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Discarding all changes needs a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"git\\s+(checkout|restore)\\s+(--\\s+)?\\.(\\s|$)"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-discard-changes
+    description: 'Discarding all working changes waits for approval'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: 'git\s+(checkout|restore)\s+(--\s+)?\.(\s|$)'
+            reason: 'Discarding all changes needs a human'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

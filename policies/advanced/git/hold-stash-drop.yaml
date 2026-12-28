@@ -1,0 +1,36 @@
+id: hold-stash-drop
+title: Hold stash drop
+summary: Dropping or clearing stashes waits for approval.
+action: hold
+tier: advanced
+group: git
+applies_to:
+  - Bash
+why: Stashes often hold the only copy of work in progress
+setting: false
+rule_builder:
+  - '**Name:** `hold-stash-drop`. **Description:** Dropping or clearing stashes waits for approval.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Dropping stashes needs a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"git\\s+stash\\s+(drop|clear)"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-stash-drop
+    description: 'Dropping or clearing stashes waits for approval'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: 'git\s+stash\s+(drop|clear)'
+            reason: 'Dropping stashes needs a human'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.
