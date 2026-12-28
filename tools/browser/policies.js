@@ -41,7 +41,7 @@
   };
   const toolWord = (t) => (/^mcp/i.test(t) ? 'Connected apps (MCP)' : TOOL_WORDS[t] || t);
 
-  const state = { loaded: false, policies: [], taxonomy: null, q: '', tier: 'all', action: 'all', group: 'all', open: null, item: null };
+  const state = { loaded: false, policies: [], taxonomy: null, q: '', tier: 'all', action: 'all', group: 'all', target: 'all', open: null, item: null };
   const keyOf = (p) => `${p.tier}/${p.id}`;
   const groupLabel = (tier, g) => {
     const hit = (state.taxonomy?.groups?.[tier] || []).find((o) => g in o);
@@ -61,6 +61,7 @@
     if (ignore !== 'tier' && state.tier !== 'all' && p.tier !== state.tier) return false;
     if (ignore !== 'action' && state.action !== 'all' && p.action !== state.action) return false;
     if (ignore !== 'group' && state.group !== 'all' && p.group !== state.group) return false;
+    if (ignore !== 'target' && state.target !== 'all' && !(p.targets || []).includes(state.target)) return false;
     const q = state.q.trim().toLowerCase();
     if (!q) return true;
     const hay = [p.id, p.title, p.summary, p.why, groupLabel(p.tier, p.group), ...p.applies_to.map(toolWord), ...p.applies_to].join(' ').toLowerCase();
@@ -85,7 +86,7 @@
   function render() {
     const view = $('#p-view');
     const plugins = Object.values(state.taxonomy?.plugins || {});
-    const filtering = state.q.trim() || state.tier !== 'all' || state.action !== 'all' || state.group !== 'all';
+    const filtering = state.q.trim() || state.tier !== 'all' || state.action !== 'all' || state.group !== 'all' || state.target !== 'all';
     const list = state.policies.filter((p) => matches(p));
     const count = (kind, v) => state.policies.filter((p) => matches(p, { ignore: kind }) && (kind === 'tier' ? p.tier === v : kind === 'action' ? p.action === v : true)).length;
     const total = (kind) => state.policies.filter((p) => matches(p, { ignore: kind })).length;
@@ -127,11 +128,10 @@
           <div class="aq-segmented" role="radiogroup" aria-label="What happens">
             ${[['all', 'Any'], ...Object.entries(ACTION).filter(([k]) => count('action', k) > 0 || state.action === k).map(([k, m]) => [k, m.pill])].map(([v, t]) => `<button type="button" role="radio" data-filter="action" data-value="${v}" aria-checked="${state.action === v}">${t}</button>`).join('')}
           </div>
-          <select class="p-select" id="p-topic" aria-label="Topic">
-            <option value="all">All topics</option>
-            ${groupsFor(state.tier).map(([k, v]) => [k, v, state.policies.filter((p) => matches(p, { ignore: 'group' }) && p.group === k).length]).filter(([k, , n]) => n > 0 || state.group === k).map(([k, v, n]) => `<option value="${esc(k)}"${state.group === k ? ' selected' : ''}>${esc(v)} (${n})</option>`).join('')}
-          </select>
           ${filtering ? `<button type="button" class="link-button" id="p-clear">Clear all (${list.length} shown)</button>` : ''}
+        </div>
+        <div class="p-pills p-targets" role="group" aria-label="Works on"><span class="p-ctl-label">Works on</span>
+          ${pill('target', 'all', 'Everything', total('target'))}${(state.taxonomy?.targets || []).map((t) => [t, state.policies.filter((p) => matches(p, { ignore: 'target' }) && (p.targets || []).includes(t.id)).length]).filter(([t, n]) => n > 0 || state.target === t.id).map(([t, n]) => pill('target', t.id, t.label, n)).join('')}
         </div>
       </div>
       ${body}`;
@@ -180,6 +180,7 @@
           <div class="p-explain"><span class="legend-icon legend-icon--${a.tone}">${icon(a.icon, 16)}</span><div>${a.explain}<br>${esc(p.why)}.</div></div>
           <dl class="p-facts">
             <dt>Covers</dt><dd>${esc(p.applies_to.map(toolWord).join(', '))}</dd>
+            <dt>Works on</dt><dd>${esc((p.targets || []).map((id) => (state.taxonomy?.targets || []).find((t) => t.id === id)?.label || 'General').join(', '))}</dd>
             <dt>Level</dt><dd>${p.tier === 'starter' ? 'Starter' : 'Advanced'} · ${esc(groupLabel(p.tier, p.group))}</dd>
             <dt>Name</dt><dd><code>${esc(p.id)}</code></dd>
           </dl>
@@ -244,7 +245,7 @@
         if (f.dataset.filter === 'tier' && !groupsFor(state.tier).some(([k]) => k === state.group)) state.group = 'all';
         return render();
       }
-      if (e.target.id === 'p-clear') { state.q = ''; state.tier = 'all'; state.action = 'all'; state.group = 'all'; return render(); }
+      if (e.target.id === 'p-clear') { state.q = ''; state.tier = 'all'; state.action = 'all'; state.group = 'all'; state.target = 'all'; return render(); }
       if (e.target.closest('[data-close]')) return closeDrawer();
       const c = e.target.closest('[data-key]');
       if (c) { state.opener = c; return openDrawer(c.dataset.key); }
