@@ -1,0 +1,31 @@
+id: hold-mcp-github-merge
+title: Hold MCP github merge
+summary: Merging PRs through the GitHub MCP waits.
+action: hold
+tier: advanced
+group: mcp-and-connected-apps
+applies_to:
+  - mcp__*__merge_pull_request
+why: Same as gh pr merge, different path
+setting: false
+rule_builder:
+  - '**Name:** `hold-mcp-github-merge`. **Description:** Merging PRs through the GitHub MCP waits.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `mcp__*__merge_pull_request`. Action: **Hold for approval**. Reason: Merges need a human.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-mcp-github-merge
+    description: 'Merging PRs through the GitHub MCP waits'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        'mcp__*__merge_pull_request':
+          - action: hold
+            reason: 'Merges need a human'

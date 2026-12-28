@@ -1,0 +1,31 @@
+id: hold-browser-js
+title: Hold browser js
+summary: Running JavaScript in your signed-in browser waits.
+action: hold
+tier: advanced
+group: mcp-and-connected-apps
+applies_to:
+  - mcp__*__javascript_tool
+why: Runs code inside every site you are logged into
+setting: false
+rule_builder:
+  - '**Name:** `hold-browser-js`. **Description:** Running JavaScript in your signed-in browser waits.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `mcp__*__javascript_tool`. Action: **Hold for approval**. Reason: Browser scripts need a human.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-browser-js
+    description: 'Running JavaScript in your signed-in browser waits'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        'mcp__*__javascript_tool':
+          - action: hold
+            reason: 'Browser scripts need a human'

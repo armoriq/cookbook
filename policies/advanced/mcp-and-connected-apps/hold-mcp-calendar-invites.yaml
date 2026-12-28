@@ -1,0 +1,31 @@
+id: hold-mcp-calendar-invites
+title: Hold MCP calendar invites
+summary: Calendar events and invites wait.
+action: hold
+tier: advanced
+group: mcp-and-connected-apps
+applies_to:
+  - mcp__*__create_event*
+why: Invites notify other people the moment they are created
+setting: false
+rule_builder:
+  - '**Name:** `hold-mcp-calendar-invites`. **Description:** Calendar events and invites wait.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `mcp__*__create_event*`. Action: **Hold for approval**. Reason: Invites need a human.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-mcp-calendar-invites
+    description: 'Calendar events and invites wait'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        'mcp__*__create_event*':
+          - action: hold
+            reason: 'Invites need a human'

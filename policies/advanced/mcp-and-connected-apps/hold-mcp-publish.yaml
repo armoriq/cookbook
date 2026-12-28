@@ -1,0 +1,31 @@
+id: hold-mcp-publish
+title: Hold MCP publish
+summary: Publishing or posting through MCP tools waits.
+action: hold
+tier: advanced
+group: mcp-and-connected-apps
+applies_to:
+  - mcp__*__*publish*
+why: Public posts and pages cannot be quietly taken back
+setting: false
+rule_builder:
+  - '**Name:** `hold-mcp-publish`. **Description:** Publishing or posting through MCP tools waits.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `mcp__*__*publish*`. Action: **Hold for approval**. Reason: Publishing needs a human.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-mcp-publish
+    description: 'Publishing or posting through MCP tools waits'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        'mcp__*__*publish*':
+          - action: hold
+            reason: 'Publishing needs a human'
