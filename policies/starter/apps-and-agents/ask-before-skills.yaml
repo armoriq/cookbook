@@ -1,0 +1,31 @@
+id: ask-before-skills
+title: Ask before skills
+summary: Running a skill waits for approval.
+action: hold
+tier: starter
+group: apps-and-agents
+applies_to:
+  - Skill
+why: Skills can run scripts you have not read
+setting: false
+rule_builder:
+  - '**Name:** `ask-before-skills`. **Description:** Running a skill waits for approval.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Skill`. Action: **Hold for approval**. Reason: Skills need your approval.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: ask-before-skills
+    description: 'Running a skill waits for approval'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Skill:
+          - action: hold
+            reason: 'Skills need your approval'

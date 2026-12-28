@@ -1,0 +1,31 @@
+id: ask-before-sub-agents
+title: Ask before sub agents
+summary: Starting a sub-agent waits for approval.
+action: hold
+tier: starter
+group: apps-and-agents
+applies_to:
+  - Agent
+why: Sub-agents multiply cost and actions
+setting: false
+rule_builder:
+  - '**Name:** `ask-before-sub-agents`. **Description:** Starting a sub-agent waits for approval.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Agent`. Action: **Hold for approval**. Reason: Sub-agents need your approval.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: ask-before-sub-agents
+    description: 'Starting a sub-agent waits for approval'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Agent:
+          - action: hold
+            reason: 'Sub-agents need your approval'

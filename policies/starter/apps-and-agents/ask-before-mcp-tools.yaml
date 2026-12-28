@@ -1,0 +1,31 @@
+id: ask-before-mcp-tools
+title: Ask before MCP tools
+summary: Every MCP tool (Slack, Gmail, Drive and so on) waits for approval.
+action: hold
+tier: starter
+group: apps-and-agents
+applies_to:
+  - mcp__*
+why: Connected apps act as you
+setting: false
+rule_builder:
+  - '**Name:** `ask-before-mcp-tools`. **Description:** Every MCP tool (Slack, Gmail, Drive and so on) waits for approval.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `mcp__*`. Action: **Hold for approval**. Reason: Connected app actions need your approval.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: ask-before-mcp-tools
+    description: 'Every MCP tool (Slack, Gmail, Drive and so on) waits for approval'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        'mcp__*':
+          - action: hold
+            reason: 'Connected app actions need your approval'
