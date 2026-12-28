@@ -12,7 +12,7 @@ rule_builder:
   - '**Name:** `block-disk-wipe`. **Description:** Blocks disk formatting and wiping tools.'
   - '**Applies to:** All my agents.'
   - '**Add rule.** Tool: `Bash`. Action: **Block**. Reason: Disk wipe tools are blocked.'
-  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"\\b(mkfs|wipefs|shred|diskutil\\s+erase\\w*)\\b|dd\\s+if="`. Press **Set condition**.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"(^|[;&|]\\s*|sudo\\s+)(mkfs(\\.\\w+)?|wipefs|shred|diskutil\\s+erase\\w*)(\\s|$)|(^|[;&|]\\s*|sudo\\s+)dd\\s+if="`. Press **Set condition**.'
   - Leave **Any other tool** on **Allow**.
 yaml: |
   apiVersion: armor.io/v2
@@ -31,6 +31,6 @@ yaml: |
           - action: block
             when:
               args.command:
-                matches: '\b(mkfs|wipefs|shred|diskutil\s+erase\w*)\b|dd\s+if='
+                matches: '(^|[;&|]\s*|sudo\s+)(mkfs(\.\w+)?|wipefs|shred|diskutil\s+erase\w*)(\s|$)|(^|[;&|]\s*|sudo\s+)dd\s+if='
             reason: 'Disk wipe tools are blocked'
 other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.
