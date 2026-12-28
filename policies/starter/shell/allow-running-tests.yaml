@@ -1,0 +1,35 @@
+id: allow-running-tests
+title: Allow running tests
+summary: Test commands run without asking.
+action: allow
+tier: starter
+group: shell
+applies_to:
+  - Bash
+why: Pairs with ask-before-shell-commands so tests do not prompt every time
+setting: false
+rule_builder:
+  - '**Name:** `allow-running-tests`. **Description:** Test commands run without asking.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Allow**.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"^(npm|pnpm|yarn|bun)\\s+(run\\s+)?test|^pytest|^go\\s+test|^cargo\\s+test"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: allow-running-tests
+    description: 'Test commands run without asking'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: allow
+            when:
+              args.command:
+                matches: '^(npm|pnpm|yarn|bun)\s+(run\s+)?test|^pytest|^go\s+test|^cargo\s+test'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

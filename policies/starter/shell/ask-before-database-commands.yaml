@@ -1,0 +1,36 @@
+id: ask-before-database-commands
+title: Ask before database commands
+summary: Database clients wait for approval.
+action: hold
+tier: starter
+group: shell
+applies_to:
+  - Bash
+why: Keeps the agent from editing data by accident
+setting: false
+rule_builder:
+  - '**Name:** `ask-before-database-commands`. **Description:** Database clients wait for approval.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Database commands need your approval.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"(^|\\s)(psql|mysql|mongosh|sqlite3|redis-cli)\\s"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: ask-before-database-commands
+    description: 'Database clients wait for approval'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: '(^|\s)(psql|mysql|mongosh|sqlite3|redis-cli)\s'
+            reason: 'Database commands need your approval'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.
