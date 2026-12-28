@@ -15,7 +15,9 @@
     (function () {
       var saved = null;
       try { saved = localStorage.getItem('aiq-cookbook-theme'); } catch (e) {}
-      var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var q = new URLSearchParams(location.search).get('theme');
+      if (q === 'light' || q === 'dark') saved = q;
+      var dark = saved === 'dark'; // light unless the reader chose dark
       document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
     })();
   </script>
@@ -31,26 +33,20 @@
     </a>
     <div class="header-actions">
       <button id="btn-checks" class="aq-button aq-button--ghost aq-button--sm check-button" type="button"><span id="check-status" role="status" aria-live="polite"></span></button>
-      <button id="btn-theme" class="aq-button aq-button--ghost aq-button--sm aq-button--icon" type="button"></button>
+      <div id="theme-seg" class="aq-segmented theme-seg" role="radiogroup" aria-label="Theme">
+        <button type="button" role="radio" data-theme-set="light"></button>
+        <button type="button" role="radio" data-theme-set="dark"></button>
+      </div>
     </div>
   </header>
   <div id="check-banner" class="check-banner" hidden></div>
 
-  <div class="shell">
-    <aside class="rail" aria-label="Recipes">
-      <div class="rail-top">
-        <label class="aq-search">
-          <span class="icon-slot" data-icon="search"></span>
-          <input id="search" type="search" placeholder="Search recipes" autocomplete="off" aria-label="Search recipes">
-        </label>
-        <div id="count" class="rail-count" aria-live="polite"></div>
-      </div>
-      <div id="rail-list" class="rail-list"></div>
-    </aside>
+  <div class="shell" id="recipes-shell">
 
     <main id="main" class="main" tabindex="-1">
       <div id="view"></div>
     </main>
   </div>
+
 </body>
 </html>
