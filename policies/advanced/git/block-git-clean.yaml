@@ -1,0 +1,36 @@
+id: block-git-clean
+title: Block git clean
+summary: Blocks git clean -f.
+action: block
+tier: advanced
+group: git
+applies_to:
+  - Bash
+why: Deletes untracked files with no undo, including local config and notes
+setting: false
+rule_builder:
+  - '**Name:** `block-git-clean`. **Description:** Blocks git clean -f.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Block**. Reason: git clean is blocked.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"git\\s+clean\\s+-[a-zA-Z]*f"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: block-git-clean
+    description: 'Blocks git clean -f'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: block
+            when:
+              args.command:
+                matches: 'git\s+clean\s+-[a-zA-Z]*f'
+            reason: 'git clean is blocked'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

@@ -1,0 +1,36 @@
+id: block-chmod-777
+title: Block chmod 777
+summary: Blocks world-writable permissions.
+action: block
+tier: advanced
+group: filesystem
+applies_to:
+  - Bash
+why: A common lazy fix for permission errors that opens a security hole
+setting: false
+rule_builder:
+  - '**Name:** `block-chmod-777`. **Description:** Blocks world-writable permissions.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Block**. Reason: World-writable permissions are blocked.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"chmod\\s+(-R\\s+)?0?777"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: block-chmod-777
+    description: 'Blocks world-writable permissions'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: block
+            when:
+              args.command:
+                matches: 'chmod\s+(-R\s+)?0?777'
+            reason: 'World-writable permissions are blocked'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

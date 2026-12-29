@@ -1,0 +1,36 @@
+id: block-reset-hard
+title: Block reset hard
+summary: Blocks git reset --hard.
+action: block
+tier: advanced
+group: git
+applies_to:
+  - Bash
+why: The top way agents silently lose your uncommitted changes
+setting: false
+rule_builder:
+  - '**Name:** `block-reset-hard`. **Description:** Blocks git reset --hard.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Block**. Reason: Hard reset is blocked; it discards uncommitted work.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"git\\s+reset\\s+--hard"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: block-reset-hard
+    description: 'Blocks git reset --hard'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: block
+            when:
+              args.command:
+                matches: 'git\s+reset\s+--hard'
+            reason: 'Hard reset is blocked; it discards uncommitted work'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.
