@@ -1,0 +1,30 @@
+id: allow-web-search
+title: Allow web search
+summary: Web searches run without asking.
+action: allow
+tier: starter
+group: web
+applies_to:
+  - WebSearch
+why: Searching is low risk; fetching pages can stay on hold
+setting: false
+rule_builder:
+  - '**Name:** `allow-web-search`. **Description:** Web searches run without asking.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `WebSearch`. Action: **Allow**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: allow-web-search
+    description: 'Web searches run without asking'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        WebSearch:
+          - action: allow

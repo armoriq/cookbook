@@ -1,0 +1,35 @@
+id: allow-lint-and-format
+title: Allow lint and format
+summary: Lint and format commands run without asking.
+action: allow
+tier: starter
+group: shell
+applies_to:
+  - Bash
+why: 'Same idea as tests: safe, frequent commands should not prompt'
+setting: false
+rule_builder:
+  - '**Name:** `allow-lint-and-format`. **Description:** Lint and format commands run without asking.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Allow**.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"^(npm|pnpm|yarn)\\s+run\\s+(lint|format)|^npx\\s+(eslint|prettier)|^ruff|^black"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: allow-lint-and-format
+    description: 'Lint and format commands run without asking'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: allow
+            when:
+              args.command:
+                matches: '^(npm|pnpm|yarn)\s+run\s+(lint|format)|^npx\s+(eslint|prettier)|^ruff|^black'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.
