@@ -1,0 +1,45 @@
+id: block-agent-config-tampering
+title: Block agent config tampering
+summary: Blocks agents editing their own permission settings.
+action: block
+tier: advanced
+group: agent-self-protection
+applies_to:
+  - Edit
+  - Write
+why: Agents sometimes loosen their own permissions to finish a task
+setting: false
+rule_builder:
+  - '**Name:** `block-agent-config-tampering`. **Description:** Blocks agents editing their own permission settings.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Edit`. Action: **Block**. Reason: Agent settings changes are blocked.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.file_path`. Operator: `matches`. Value (JSON): `"\\.claude/settings(\\.local)?\\.json$|\\.codex/config\\.toml$|opencode\\.json$"`. Press **Set condition**.'
+  - '**Add rule.** Tool: `Write`. Action: **Block**. Reason: Agent settings changes are blocked.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.file_path`. Operator: `matches`. Value (JSON): `"\\.claude/settings(\\.local)?\\.json$|\\.codex/config\\.toml$|opencode\\.json$"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: block-agent-config-tampering
+    description: 'Blocks agents editing their own permission settings'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Edit:
+          - action: block
+            when:
+              args.file_path:
+                matches: '\.claude/settings(\.local)?\.json$|\.codex/config\.toml$|opencode\.json$'
+            reason: 'Agent settings changes are blocked'
+        Write:
+          - action: block
+            when:
+              args.file_path:
+                matches: '\.claude/settings(\.local)?\.json$|\.codex/config\.toml$|opencode\.json$'
+            reason: 'Agent settings changes are blocked'
+other_agents: OpenCode uses `read` and `edit`, Antigravity uses `read_file`, and Codex edits with `apply_patch` and reads through the shell, so pair this with the matching shell rule.

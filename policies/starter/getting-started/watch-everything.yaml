@@ -1,0 +1,15 @@
+id: watch-everything
+title: Watch everything
+summary: Records what every agent does without stopping anything. The safest first policy.
+action: allow
+tier: starter
+group: getting-started
+applies_to:
+  - Policy setting
+why: See what your agent actually does for a week before writing any rules
+setting: true
+rule_builder:
+  - '**Name:** `watch-everything`. **Description:** Records what every agent does without stopping anything. The safest first policy.'
+  - '**Applies to:** All my agents.'
+  - Add no tool rules. Set **Any other tool** to **Allow**.
+  - Save as draft, then set the policy to **Watch only** and leave it there.

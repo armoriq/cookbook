@@ -1,0 +1,34 @@
+id: hold-mcp-payments
+title: Hold MCP payments
+summary: Any Stripe or payments MCP call waits.
+action: hold
+tier: advanced
+group: mcp-and-connected-apps
+applies_to:
+  - mcp__*stripe*__*
+why: Refunds, charges and price changes move real money
+setting: false
+rule_builder:
+  - '**Name:** `hold-mcp-payments`. **Description:** Any Stripe or payments MCP call waits.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `mcp__*stripe*__*`. Action: **Hold for approval**. Reason: Payment actions need a human.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-mcp-payments
+    description: 'Any Stripe or payments MCP call waits'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    approvalDefaults:
+      approvers: 1
+      anyMember: true
+    tools:
+      default: allow
+      rules:
+        'mcp__*stripe*__*':
+          - action: hold
+            reason: 'Payment actions need a human'

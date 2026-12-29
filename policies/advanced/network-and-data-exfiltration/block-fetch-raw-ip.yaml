@@ -1,0 +1,35 @@
+id: block-fetch-raw-ip
+title: Block fetch raw ip
+summary: Blocks web fetches to raw IP addresses.
+action: block
+tier: advanced
+group: network-and-data-exfiltration
+applies_to:
+  - WebFetch
+why: Legit docs and APIs use hostnames
+setting: false
+rule_builder:
+  - '**Name:** `block-fetch-raw-ip`. **Description:** Blocks web fetches to raw IP addresses.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `WebFetch`. Action: **Block**. Reason: Fetching raw IP addresses is blocked.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.url`. Operator: `matches`. Value (JSON): `"^https?://\\d{1,3}(\\.\\d{1,3}){3}"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: block-fetch-raw-ip
+    description: 'Blocks web fetches to raw IP addresses'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        WebFetch:
+          - action: block
+            when:
+              args.url:
+                matches: '^https?://\d{1,3}(\.\d{1,3}){3}'
+            reason: 'Fetching raw IP addresses is blocked'
