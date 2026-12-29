@@ -1,0 +1,36 @@
+id: block-redis-flush
+title: Block redis flush
+summary: Blocks FLUSHALL and FLUSHDB.
+action: block
+tier: advanced
+group: databases
+applies_to:
+  - Bash
+why: Wipes every key, including sessions and queues
+setting: false
+rule_builder:
+  - '**Name:** `block-redis-flush`. **Description:** Blocks FLUSHALL and FLUSHDB.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Block**. Reason: Flushing Redis is blocked.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"\\b(FLUSHALL|FLUSHDB|flushall|flushdb)\\b"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: block-redis-flush
+    description: 'Blocks FLUSHALL and FLUSHDB'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: block
+            when:
+              args.command:
+                matches: '\b(FLUSHALL|FLUSHDB|flushall|flushdb)\b'
+            reason: 'Flushing Redis is blocked'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

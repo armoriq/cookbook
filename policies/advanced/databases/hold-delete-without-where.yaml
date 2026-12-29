@@ -1,0 +1,39 @@
+id: hold-delete-without-where
+title: Hold delete without where
+summary: DELETE without a WHERE clause waits.
+action: hold
+tier: advanced
+group: databases
+applies_to:
+  - Bash
+why: Deletes every row in the table
+setting: false
+rule_builder:
+  - '**Name:** `hold-delete-without-where`. **Description:** DELETE without a WHERE clause waits.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Unscoped deletes need a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"(DELETE|delete)\\s+(FROM|from)\\s+[\\w.\"]+\\s*(;|\"|''|$)"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-delete-without-where
+    description: 'DELETE without a WHERE clause waits'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    approvalDefaults:
+      approvers: 1
+      anyMember: true
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: '(DELETE|delete)\s+(FROM|from)\s+[\w."]+\s*(;|"|''|$)'
+            reason: 'Unscoped deletes need a human'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

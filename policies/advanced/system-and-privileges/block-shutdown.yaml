@@ -1,0 +1,36 @@
+id: block-shutdown
+title: Block shutdown
+summary: Blocks shutdown and reboot.
+action: block
+tier: advanced
+group: system-and-privileges
+applies_to:
+  - Bash
+why: Kills the session and everything else you have open
+setting: false
+rule_builder:
+  - '**Name:** `block-shutdown`. **Description:** Blocks shutdown and reboot.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Block**. Reason: Shutdown is blocked.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"(^|[;&|]\\s*|sudo\\s+)(/usr/sbin/|/sbin/)?(shutdown|reboot|halt|poweroff)(\\s|$)|systemctl\\s+(poweroff|reboot|halt)\\b"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: block-shutdown
+    description: 'Blocks shutdown and reboot'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: block
+            when:
+              args.command:
+                matches: '(^|[;&|]\s*|sudo\s+)(/usr/sbin/|/sbin/)?(shutdown|reboot|halt|poweroff)(\s|$)|systemctl\s+(poweroff|reboot|halt)\b'
+            reason: 'Shutdown is blocked'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

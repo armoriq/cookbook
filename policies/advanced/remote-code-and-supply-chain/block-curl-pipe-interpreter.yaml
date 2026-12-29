@@ -1,0 +1,36 @@
+id: block-curl-pipe-interpreter
+title: Block curl pipe interpreter
+summary: Blocks piping a download into python, node, perl or ruby.
+action: block
+tier: advanced
+group: remote-code-and-supply-chain
+applies_to:
+  - Bash
+why: Same attack, different interpreter
+setting: false
+rule_builder:
+  - '**Name:** `block-curl-pipe-interpreter`. **Description:** Blocks piping a download into python, node, perl or ruby.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Block**. Reason: Piping remote code into an interpreter is blocked.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"(curl|wget)[^|;]*\\|\\s*(sudo\\s+)?(python3?|node|perl|ruby)"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: block-curl-pipe-interpreter
+    description: 'Blocks piping a download into python, node, perl or ruby'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: block
+            when:
+              args.command:
+                matches: '(curl|wget)[^|;]*\|\s*(sudo\s+)?(python3?|node|perl|ruby)'
+            reason: 'Piping remote code into an interpreter is blocked'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

@@ -1,0 +1,15 @@
+id: block-paste-and-dropbox-sites
+title: Block paste and dropbox sites
+summary: Blocks paste bins and anonymous upload sites.
+action: block
+tier: advanced
+group: network-and-data-exfiltration
+applies_to:
+  - Policy setting
+why: These are where exfiltrated code and keys end up
+setting: true
+rule_builder:
+  - '**Name:** `block-paste-and-dropbox-sites`. **Description:** Blocks paste bins and anonymous upload sites.'
+  - '**Applies to:** All my agents.'
+  - Add no tool rules. Leave **Any other tool** on **Allow**.
+  - 'Open **Network tab** and set **Blocked hosts** to: pastebin.com, paste.ee, hastebin.com, transfer.sh, file.io, webhook.site, requestbin.com, 0x0.st.'
