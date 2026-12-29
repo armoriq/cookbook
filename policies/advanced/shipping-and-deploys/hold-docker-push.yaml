@@ -1,0 +1,39 @@
+id: hold-docker-push
+title: Hold docker push
+summary: Pushing container images waits.
+action: hold
+tier: advanced
+group: shipping-and-deploys
+applies_to:
+  - Bash
+why: Pushed tags can be pulled straight into production
+setting: false
+rule_builder:
+  - '**Name:** `hold-docker-push`. **Description:** Pushing container images waits.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Pushing images needs a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"docker\\s+(push|buildx\\s+.*--push)|podman\\s+push"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-docker-push
+    description: 'Pushing container images waits'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    approvalDefaults:
+      approvers: 1
+      anyMember: true
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: 'docker\s+(push|buildx\s+.*--push)|podman\s+push'
+            reason: 'Pushing images needs a human'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

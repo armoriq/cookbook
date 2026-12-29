@@ -1,0 +1,39 @@
+id: hold-crates-gems-publish
+title: Hold crates gems publish
+summary: Publishing crates, gems and Go modules waits.
+action: hold
+tier: advanced
+group: shipping-and-deploys
+applies_to:
+  - Bash
+why: Public registries are permanent
+setting: false
+rule_builder:
+  - '**Name:** `hold-crates-gems-publish`. **Description:** Publishing crates, gems and Go modules waits.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Publishing a package needs a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"cargo\\s+publish|gem\\s+push|go\\s+.*GOPROXY.*publish"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-crates-gems-publish
+    description: 'Publishing crates, gems and Go modules waits'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    approvalDefaults:
+      approvers: 1
+      anyMember: true
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: 'cargo\s+publish|gem\s+push|go\s+.*GOPROXY.*publish'
+            reason: 'Publishing a package needs a human'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.
