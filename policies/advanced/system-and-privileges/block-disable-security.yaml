@@ -1,0 +1,36 @@
+id: block-disable-security
+title: Block disable security
+summary: Blocks turning off OS security features.
+action: block
+tier: advanced
+group: system-and-privileges
+applies_to:
+  - Bash
+why: Gatekeeper, SIP and SELinux exist for exactly this
+setting: false
+rule_builder:
+  - '**Name:** `block-disable-security`. **Description:** Blocks turning off OS security features.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Block**. Reason: Disabling OS security is blocked.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"spctl\\s+--master-disable|csrutil\\s+disable|setenforce\\s+0|xattr\\s+-d\\s+com\\.apple\\.quarantine"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: block-disable-security
+    description: 'Blocks turning off OS security features'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: block
+            when:
+              args.command:
+                matches: 'spctl\s+--master-disable|csrutil\s+disable|setenforce\s+0|xattr\s+-d\s+com\.apple\.quarantine'
+            reason: 'Disabling OS security is blocked'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.
