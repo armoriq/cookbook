@@ -1,0 +1,36 @@
+id: block-armoriq-tampering
+title: Block armoriq tampering
+summary: Blocks agents disabling ArmorIQ.
+action: block
+tier: advanced
+group: agent-self-protection
+applies_to:
+  - Bash
+why: A guardrail the agent can switch off is no guardrail
+setting: false
+rule_builder:
+  - '**Name:** `block-armoriq-tampering`. **Description:** Blocks agents disabling ArmorIQ.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Block**. Reason: Disabling ArmorIQ is blocked.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"armoriq\\s+(logout|uninstall|disable)|rm\\s+.*\\.armoriq"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: block-armoriq-tampering
+    description: 'Blocks agents disabling ArmorIQ'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: block
+            when:
+              args.command:
+                matches: 'armoriq\s+(logout|uninstall|disable)|rm\s+.*\.armoriq'
+            reason: 'Disabling ArmorIQ is blocked'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.
