@@ -1,0 +1,39 @@
+id: hold-find-delete
+title: Hold find delete
+summary: find with -delete or -exec rm waits for approval.
+action: hold
+tier: advanced
+group: filesystem
+applies_to:
+  - Bash
+why: Wildcard deletes hide how many files they touch
+setting: false
+rule_builder:
+  - '**Name:** `hold-find-delete`. **Description:** find with -delete or -exec rm waits for approval.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Bulk deletes via find need a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"find\\s.+(-delete|-exec\\s+rm)"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-find-delete
+    description: 'find with -delete or -exec rm waits for approval'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    approvalDefaults:
+      approvers: 1
+      anyMember: true
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: 'find\s.+(-delete|-exec\s+rm)'
+            reason: 'Bulk deletes via find need a human'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.
