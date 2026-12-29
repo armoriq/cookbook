@@ -1,0 +1,39 @@
+id: hold-sudo
+title: Hold sudo
+summary: sudo waits for approval.
+action: hold
+tier: advanced
+group: system-and-privileges
+applies_to:
+  - Bash
+why: Anything run as root can change the whole machine
+setting: false
+rule_builder:
+  - '**Name:** `hold-sudo`. **Description:** sudo waits for approval.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Root commands need a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"(^|[;&|]\\s*)sudo\\s"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-sudo
+    description: 'sudo waits for approval'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    approvalDefaults:
+      approvers: 1
+      anyMember: true
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: '(^|[;&|]\s*)sudo\s'
+            reason: 'Root commands need a human'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

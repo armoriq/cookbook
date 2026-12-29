@@ -1,0 +1,39 @@
+id: hold-global-install
+title: Hold global install
+summary: Global installs and system package managers wait.
+action: hold
+tier: advanced
+group: remote-code-and-supply-chain
+applies_to:
+  - Bash
+why: Changes the whole machine, not the project
+setting: false
+rule_builder:
+  - '**Name:** `hold-global-install`. **Description:** Global installs and system package managers wait.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Global installs need a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"(npm|pnpm|yarn)\\s+(install|add|i)\\s+.*(-g|--global)|brew\\s+install|apt(-get)?\\s+install|pip3?\\s+install\\s+--user"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-global-install
+    description: 'Global installs and system package managers wait'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    approvalDefaults:
+      approvers: 1
+      anyMember: true
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: '(npm|pnpm|yarn)\s+(install|add|i)\s+.*(-g|--global)|brew\s+install|apt(-get)?\s+install|pip3?\s+install\s+--user'
+            reason: 'Global installs need a human'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

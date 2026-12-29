@@ -1,0 +1,36 @@
+id: block-delete-git-dir
+title: Block delete git dir
+summary: Blocks deleting the .git directory.
+action: block
+tier: advanced
+group: filesystem
+applies_to:
+  - Bash
+why: Agents sometimes 'reset' a repo by deleting .git and lose all local history
+setting: false
+rule_builder:
+  - '**Name:** `block-delete-git-dir`. **Description:** Blocks deleting the .git directory.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Block**. Reason: Deleting repository history is blocked.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"rm\\s+.*\\.git(/|\\s|$)"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: block-delete-git-dir
+    description: 'Blocks deleting the .git directory'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: block
+            when:
+              args.command:
+                matches: 'rm\s+.*\.git(/|\s|$)'
+            reason: 'Deleting repository history is blocked'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

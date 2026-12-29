@@ -1,0 +1,48 @@
+id: hold-shell-profile-edit
+title: Hold shell profile edit
+summary: Edits to shell startup files wait.
+action: hold
+tier: advanced
+group: system-and-privileges
+applies_to:
+  - Edit
+  - Write
+why: Persists across every future terminal, a favorite spot for injected code
+setting: false
+rule_builder:
+  - '**Name:** `hold-shell-profile-edit`. **Description:** Edits to shell startup files wait.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Edit`. Action: **Hold for approval**. Reason: Shell profile changes need a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.file_path`. Operator: `matches`. Value (JSON): `"/\\.(bashrc|zshrc|profile|bash_profile|zprofile|zshenv|config/fish/config\\.fish)$"`. Press **Set condition**.'
+  - '**Add rule.** Tool: `Write`. Action: **Hold for approval**. Reason: Shell profile changes need a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.file_path`. Operator: `matches`. Value (JSON): `"/\\.(bashrc|zshrc|profile|bash_profile|zprofile|zshenv|config/fish/config\\.fish)$"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-shell-profile-edit
+    description: 'Edits to shell startup files wait'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    approvalDefaults:
+      approvers: 1
+      anyMember: true
+    tools:
+      default: allow
+      rules:
+        Edit:
+          - action: hold
+            when:
+              args.file_path:
+                matches: '/\.(bashrc|zshrc|profile|bash_profile|zprofile|zshenv|config/fish/config\.fish)$'
+            reason: 'Shell profile changes need a human'
+        Write:
+          - action: hold
+            when:
+              args.file_path:
+                matches: '/\.(bashrc|zshrc|profile|bash_profile|zprofile|zshenv|config/fish/config\.fish)$'
+            reason: 'Shell profile changes need a human'
+other_agents: OpenCode uses `read` and `edit`, Antigravity uses `read_file`, and Codex edits with `apply_patch` and reads through the shell, so pair this with the matching shell rule.

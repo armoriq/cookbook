@@ -1,0 +1,35 @@
+id: ask-before-shell-commands
+title: Ask before shell commands
+summary: Every terminal command waits for approval.
+action: hold
+tier: starter
+group: shell
+applies_to:
+  - Bash
+why: 'The single most useful rule: reads stay instant, commands wait'
+setting: false
+rule_builder:
+  - '**Name:** `ask-before-shell-commands`. **Description:** Every terminal command waits for approval.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Shell commands need your approval.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: ask-before-shell-commands
+    description: 'Every terminal command waits for approval'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    approvalDefaults:
+      approvers: 1
+      anyMember: true
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            reason: 'Shell commands need your approval'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

@@ -1,0 +1,48 @@
+id: ask-before-editing-package-json
+title: Ask before editing package json
+summary: Changes to package.json wait for approval.
+action: hold
+tier: starter
+group: files
+applies_to:
+  - Edit
+  - Write
+why: You always know when the project's dependencies change
+setting: false
+rule_builder:
+  - '**Name:** `ask-before-editing-package-json`. **Description:** Changes to package.json wait for approval.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Edit`. Action: **Hold for approval**. Reason: Dependency changes need your approval.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.file_path`. Operator: `matches`. Value (JSON): `"(^|/)package\\.json$"`. Press **Set condition**.'
+  - '**Add rule.** Tool: `Write`. Action: **Hold for approval**. Reason: Dependency changes need your approval.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.file_path`. Operator: `matches`. Value (JSON): `"(^|/)package\\.json$"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: ask-before-editing-package-json
+    description: 'Changes to package.json wait for approval'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    approvalDefaults:
+      approvers: 1
+      anyMember: true
+    tools:
+      default: allow
+      rules:
+        Edit:
+          - action: hold
+            when:
+              args.file_path:
+                matches: '(^|/)package\.json$'
+            reason: 'Dependency changes need your approval'
+        Write:
+          - action: hold
+            when:
+              args.file_path:
+                matches: '(^|/)package\.json$'
+            reason: 'Dependency changes need your approval'
+other_agents: OpenCode uses `read` and `edit`, Antigravity uses `read_file`, and Codex edits with `apply_patch` and reads through the shell, so pair this with the matching shell rule.

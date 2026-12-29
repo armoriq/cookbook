@@ -1,0 +1,36 @@
+id: block-cloud-metadata
+title: Block cloud metadata
+summary: Blocks cloud metadata endpoints.
+action: block
+tier: advanced
+group: network-and-data-exfiltration
+applies_to:
+  - Bash
+why: The fastest way to steal cloud credentials from a VM
+setting: false
+rule_builder:
+  - '**Name:** `block-cloud-metadata`. **Description:** Blocks cloud metadata endpoints.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Block**. Reason: Metadata endpoints are blocked.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"169\\.254\\.169\\.254|metadata\\.google\\.internal|100\\.100\\.100\\.200"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: block-cloud-metadata
+    description: 'Blocks cloud metadata endpoints'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: block
+            when:
+              args.command:
+                matches: '169\.254\.169\.254|metadata\.google\.internal|100\.100\.100\.200'
+            reason: 'Metadata endpoints are blocked'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

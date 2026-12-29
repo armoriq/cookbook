@@ -1,0 +1,39 @@
+id: hold-kill-wide
+title: Hold kill wide
+summary: Killing all processes or by name waits.
+action: hold
+tier: advanced
+group: system-and-privileges
+applies_to:
+  - Bash
+why: Agents kill ports by killing everything
+setting: false
+rule_builder:
+  - '**Name:** `hold-kill-wide`. **Description:** Killing all processes or by name waits.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Mass process kills need a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"kill\\s+-9\\s+-1|killall\\s|pkill\\s+-9"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-kill-wide
+    description: 'Killing all processes or by name waits'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    approvalDefaults:
+      approvers: 1
+      anyMember: true
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: 'kill\s+-9\s+-1|killall\s|pkill\s+-9'
+            reason: 'Mass process kills need a human'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

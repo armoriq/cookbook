@@ -1,0 +1,39 @@
+id: hold-kubectl-delete
+title: Hold kubectl delete
+summary: kubectl delete waits.
+action: hold
+tier: advanced
+group: cloud-and-infrastructure
+applies_to:
+  - Bash
+why: Deletes running workloads
+setting: false
+rule_builder:
+  - '**Name:** `hold-kubectl-delete`. **Description:** kubectl delete waits.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Deleting cluster resources needs a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"kubectl\\s+(-{1,2}[\\w-]+(=\\S+|\\s+\\S+)?\\s+)*delete\\b"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-kubectl-delete
+    description: 'kubectl delete waits'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    approvalDefaults:
+      approvers: 1
+      anyMember: true
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: 'kubectl\s+(-{1,2}[\w-]+(=\S+|\s+\S+)?\s+)*delete\b'
+            reason: 'Deleting cluster resources needs a human'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

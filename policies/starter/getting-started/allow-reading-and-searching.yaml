@@ -1,0 +1,39 @@
+id: allow-reading-and-searching
+title: Allow reading and searching
+summary: Reading and searching files never prompts.
+action: allow
+tier: starter
+group: getting-started
+applies_to:
+  - Read
+  - Grep
+  - Glob
+why: Keeps the agent fast when other rules ask for approval
+setting: false
+rule_builder:
+  - '**Name:** `allow-reading-and-searching`. **Description:** Reading and searching files never prompts.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Read`. Action: **Allow**.'
+  - '**Add rule.** Tool: `Grep`. Action: **Allow**.'
+  - '**Add rule.** Tool: `Glob`. Action: **Allow**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: allow-reading-and-searching
+    description: 'Reading and searching files never prompts'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Read:
+          - action: allow
+        Grep:
+          - action: allow
+        Glob:
+          - action: allow
+other_agents: OpenCode uses `read` and `edit`, Antigravity uses `read_file`, and Codex edits with `apply_patch` and reads through the shell, so pair this with the matching shell rule.
