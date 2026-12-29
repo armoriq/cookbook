@@ -1,0 +1,15 @@
+id: network-allowlist
+title: Network allowlist
+summary: Holds network access to hosts outside a known list.
+action: hold
+tier: advanced
+group: network-and-data-exfiltration
+applies_to:
+  - Policy setting
+why: Strongest single control against data leaving the machine
+setting: true
+rule_builder:
+  - '**Name:** `network-allowlist`. **Description:** Holds network access to hosts outside a known list.'
+  - '**Applies to:** All my agents.'
+  - Add no tool rules. Leave **Any other tool** on **Allow**.
+  - 'Open **Network tab** and set **Network default and Allowed hosts** to: Default: hold. Allowed: github.com, registry.npmjs.org, pypi.org, files.pythonhosted.org, your docs and API domains.'
