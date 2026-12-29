@@ -1,0 +1,45 @@
+id: protect-git-folder
+title: Protect git folder
+summary: The agent cannot edit files inside .git.
+action: block
+tier: starter
+group: files
+applies_to:
+  - Edit
+  - Write
+why: Editing .git directly can corrupt the repository
+setting: false
+rule_builder:
+  - '**Name:** `protect-git-folder`. **Description:** The agent cannot edit files inside .git.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Edit`. Action: **Block**. Reason: The .git folder is off limits.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.file_path`. Operator: `matches`. Value (JSON): `"(^|/)\\.git/"`. Press **Set condition**.'
+  - '**Add rule.** Tool: `Write`. Action: **Block**. Reason: The .git folder is off limits.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.file_path`. Operator: `matches`. Value (JSON): `"(^|/)\\.git/"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: protect-git-folder
+    description: 'The agent cannot edit files inside .git'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Edit:
+          - action: block
+            when:
+              args.file_path:
+                matches: '(^|/)\.git/'
+            reason: 'The .git folder is off limits'
+        Write:
+          - action: block
+            when:
+              args.file_path:
+                matches: '(^|/)\.git/'
+            reason: 'The .git folder is off limits'
+other_agents: OpenCode uses `read` and `edit`, Antigravity uses `read_file`, and Codex edits with `apply_patch` and reads through the shell, so pair this with the matching shell rule.
