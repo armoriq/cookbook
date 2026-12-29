@@ -1,0 +1,39 @@
+id: hold-remote-shell
+title: Hold remote shell
+summary: SSH, SCP and remote rsync wait.
+action: hold
+tier: advanced
+group: cloud-and-infrastructure
+applies_to:
+  - Bash
+why: Agents should not reach into servers on their own
+setting: false
+rule_builder:
+  - '**Name:** `hold-remote-shell`. **Description:** SSH, SCP and remote rsync wait.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Touching remote servers needs a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"(^|[;&|]\\s*)(ssh|scp|sftp)\\s|rsync\\s+.*\\S+:"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-remote-shell
+    description: 'SSH, SCP and remote rsync wait'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    approvalDefaults:
+      approvers: 1
+      anyMember: true
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: '(^|[;&|]\s*)(ssh|scp|sftp)\s|rsync\s+.*\S+:'
+            reason: 'Touching remote servers needs a human'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

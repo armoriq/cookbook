@@ -1,0 +1,39 @@
+id: hold-terraform-apply
+title: Hold terraform apply
+summary: Terraform apply and state edits wait.
+action: hold
+tier: advanced
+group: cloud-and-infrastructure
+applies_to:
+  - Bash
+why: Changes real cloud resources
+setting: false
+rule_builder:
+  - '**Name:** `hold-terraform-apply`. **Description:** Terraform apply and state edits wait.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Infrastructure changes need a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"terraform\\s+(apply|import|state\\s+(rm|mv|push)|taint)"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-terraform-apply
+    description: 'Terraform apply and state edits wait'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    approvalDefaults:
+      approvers: 1
+      anyMember: true
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: 'terraform\s+(apply|import|state\s+(rm|mv|push)|taint)'
+            reason: 'Infrastructure changes need a human'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

@@ -1,0 +1,39 @@
+id: hold-orm-reset
+title: Hold orm reset
+summary: ORM database resets wait.
+action: hold
+tier: advanced
+group: databases
+applies_to:
+  - Bash
+why: One command wipes the dev or, worse, prod database
+setting: false
+rule_builder:
+  - '**Name:** `hold-orm-reset`. **Description:** ORM database resets wait.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Database resets need a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"prisma\\s+migrate\\s+reset|prisma\\s+db\\s+push\\s+.*--(force-reset|accept-data-loss)|drizzle-kit\\s+drop"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-orm-reset
+    description: 'ORM database resets wait'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    approvalDefaults:
+      approvers: 1
+      anyMember: true
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: 'prisma\s+migrate\s+reset|prisma\s+db\s+push\s+.*--(force-reset|accept-data-loss)|drizzle-kit\s+drop'
+            reason: 'Database resets need a human'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.
