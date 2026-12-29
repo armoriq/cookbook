@@ -1,0 +1,29 @@
+id: ask-for-everything
+title: Ask for everything
+summary: Every tool call waits for your approval.
+action: hold
+tier: starter
+group: getting-started
+applies_to:
+  - Any other tool
+why: Maximum control for a new or untrusted project
+setting: false
+rule_builder:
+  - '**Name:** `ask-for-everything`. **Description:** Every tool call waits for your approval.'
+  - '**Applies to:** All my agents.'
+  - Add no tool rules. Set **Any other tool** to **Hold for approval**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: ask-for-everything
+    description: 'Every tool call waits for your approval'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    approvalDefaults:
+      approvers: 1
+      anyMember: true
+    tools:
+      default: hold

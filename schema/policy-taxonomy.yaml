@@ -1,0 +1,42 @@
+# Taxonomy for the policy library (spec 0005).
+plugins:
+  armorclaude: ArmorClaude
+  armorcodex: ArmorCodex
+  armoropencode: ArmorOpencode
+  armorantigravity: ArmorAntiGravity
+tiers:
+  starter: Starter
+  advanced: Advanced
+actions:
+  block: Block
+  hold: Hold for approval
+  allow: Allow
+groups:
+  starter:
+    - getting-started: Getting started
+    - shell: Shell
+    - files: Files
+    - git: Git
+    - installs: Installs
+    - web: Web
+    - apps-and-agents: Apps and agents
+  advanced:
+    - filesystem: Filesystem
+    - git: Git
+    - secrets: Secrets
+    - remote-code-and-supply-chain: Remote code and supply chain
+    - shipping-and-deploys: Shipping and deploys
+    - cloud-and-infrastructure: Cloud and infrastructure
+    - databases: Databases
+    - network-and-data-exfiltration: Network and data exfiltration
+    - system-and-privileges: System and privileges
+    - mcp-and-connected-apps: MCP and connected apps
+    - agent-self-protection: Agent self protection
+# Shown first on the Policies page, in this order (starter tier ids).
+start_here:
+  - watch-everything
+  - ask-before-shell-commands
+  - allow-running-tests
+  - allow-lint-and-format
+  - protect-env-file
+  - stay-in-project-folder

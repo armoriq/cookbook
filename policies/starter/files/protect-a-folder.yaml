@@ -1,0 +1,15 @@
+id: protect-a-folder
+title: Protect a folder
+summary: Pick one folder the agent can never touch.
+action: block
+tier: starter
+group: files
+applies_to:
+  - Policy setting
+why: Customer data, contracts, personal files
+setting: true
+rule_builder:
+  - '**Name:** `protect-a-folder`. **Description:** Pick one folder the agent can never touch.'
+  - '**Applies to:** All my agents.'
+  - Add no tool rules. Leave **Any other tool** on **Allow**.
+  - Open **Files tab** and set **Denied paths** to one glob per line, for example `**/secrets/**` and `**/private/**`.

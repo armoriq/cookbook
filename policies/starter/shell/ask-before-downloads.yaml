@@ -1,0 +1,39 @@
+id: ask-before-downloads
+title: Ask before downloads
+summary: curl and wget wait for approval.
+action: hold
+tier: starter
+group: shell
+applies_to:
+  - Bash
+why: You see every file the agent pulls from the internet
+setting: false
+rule_builder:
+  - '**Name:** `ask-before-downloads`. **Description:** curl and wget wait for approval.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Downloads need your approval.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"(^|\\s)(curl|wget)\\s"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: ask-before-downloads
+    description: 'curl and wget wait for approval'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    approvalDefaults:
+      approvers: 1
+      anyMember: true
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: '(^|\s)(curl|wget)\s'
+            reason: 'Downloads need your approval'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.
