@@ -1,0 +1,39 @@
+id: hold-chown-recursive
+title: Hold chown recursive
+summary: Recursive ownership changes wait for approval.
+action: hold
+tier: advanced
+group: filesystem
+applies_to:
+  - Bash
+why: Wrong ownership on a project or home folder breaks tooling
+setting: false
+rule_builder:
+  - '**Name:** `hold-chown-recursive`. **Description:** Recursive ownership changes wait for approval.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Recursive ownership changes need a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"chown\\s+-R"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-chown-recursive
+    description: 'Recursive ownership changes wait for approval'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    approvalDefaults:
+      approvers: 1
+      anyMember: true
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: 'chown\s+-R'
+            reason: 'Recursive ownership changes need a human'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

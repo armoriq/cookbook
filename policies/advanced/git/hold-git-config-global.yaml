@@ -1,0 +1,39 @@
+id: hold-git-config-global
+title: Hold git config global
+summary: Global git config changes wait for approval.
+action: hold
+tier: advanced
+group: git
+applies_to:
+  - Bash
+why: Changes identity, signing and credential helpers for every repo
+setting: false
+rule_builder:
+  - '**Name:** `hold-git-config-global`. **Description:** Global git config changes wait for approval.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Global git config changes need a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"git\\s+config\\s+--(global|system)"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-git-config-global
+    description: 'Global git config changes wait for approval'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    approvalDefaults:
+      approvers: 1
+      anyMember: true
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: 'git\s+config\s+--(global|system)'
+            reason: 'Global git config changes need a human'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.
