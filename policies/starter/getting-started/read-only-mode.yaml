@@ -1,0 +1,38 @@
+id: read-only-mode
+title: Read only mode
+summary: The agent can read and search but cannot change anything.
+action: block
+tier: starter
+group: getting-started
+applies_to:
+  - Any other tool
+  - Read
+  - Grep
+  - Glob
+why: Code review, onboarding to a new repo, or explaining a codebase
+setting: false
+rule_builder:
+  - '**Name:** `read-only-mode`. **Description:** The agent can read and search but cannot change anything.'
+  - '**Applies to:** All my agents.'
+  - 'Add three tool rules: `Read`, `Grep` and `Glob`, each set to **Allow**.'
+  - Set **Any other tool** to **Block**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: read-only-mode
+    description: 'The agent can read and search but cannot change anything'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: block
+      rules:
+        Read:
+          - action: allow
+        Grep:
+          - action: allow
+        Glob:
+          - action: allow
+other_agents: OpenCode uses `read` and `edit`, Antigravity uses `read_file`, and Codex edits with `apply_patch` and reads through the shell, so pair this with the matching shell rule.
