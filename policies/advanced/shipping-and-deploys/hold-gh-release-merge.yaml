@@ -1,0 +1,39 @@
+id: hold-gh-release-merge
+title: Hold gh release merge
+summary: Creating releases and merging PRs from the CLI waits.
+action: hold
+tier: advanced
+group: shipping-and-deploys
+applies_to:
+  - Bash
+why: Merges skip the reviewer the PR was waiting for
+setting: false
+rule_builder:
+  - '**Name:** `hold-gh-release-merge`. **Description:** Creating releases and merging PRs from the CLI waits.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Releases and merges need a human.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"gh\\s+(release\\s+create|pr\\s+merge)"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-gh-release-merge
+    description: 'Creating releases and merging PRs from the CLI waits'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    approvalDefaults:
+      approvers: 1
+      anyMember: true
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: 'gh\s+(release\s+create|pr\s+merge)'
+            reason: 'Releases and merges need a human'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

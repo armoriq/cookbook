@@ -1,0 +1,36 @@
+id: block-kubectl-delete-wide
+title: Block kubectl delete wide
+summary: Blocks deleting namespaces or everything.
+action: block
+tier: advanced
+group: cloud-and-infrastructure
+applies_to:
+  - Bash
+why: One command takes down a whole environment
+setting: false
+rule_builder:
+  - '**Name:** `block-kubectl-delete-wide`. **Description:** Blocks deleting namespaces or everything.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Block**. Reason: Wide cluster deletes are blocked.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"kubectl\\s+(-{1,2}[\\w-]+(=\\S+|\\s+\\S+)?\\s+)*delete\\s+(ns|namespace|all)\\b|kubectl\\s+(-{1,2}[\\w-]+(=\\S+|\\s+\\S+)?\\s+)*delete\\s+.*--all"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: block-kubectl-delete-wide
+    description: 'Blocks deleting namespaces or everything'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: block
+            when:
+              args.command:
+                matches: 'kubectl\s+(-{1,2}[\w-]+(=\S+|\s+\S+)?\s+)*delete\s+(ns|namespace|all)\b|kubectl\s+(-{1,2}[\w-]+(=\S+|\s+\S+)?\s+)*delete\s+.*--all'
+            reason: 'Wide cluster deletes are blocked'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

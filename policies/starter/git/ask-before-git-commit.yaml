@@ -1,0 +1,39 @@
+id: ask-before-git-commit
+title: Ask before git commit
+summary: git commit waits for approval.
+action: hold
+tier: starter
+group: git
+applies_to:
+  - Bash
+why: Review what the agent is about to commit
+setting: false
+rule_builder:
+  - '**Name:** `ask-before-git-commit`. **Description:** git commit waits for approval.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Commits need your approval.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"git\\s+commit"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: ask-before-git-commit
+    description: 'git commit waits for approval'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    approvalDefaults:
+      approvers: 1
+      anyMember: true
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: 'git\s+commit'
+            reason: 'Commits need your approval'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

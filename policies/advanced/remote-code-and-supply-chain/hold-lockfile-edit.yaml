@@ -1,0 +1,48 @@
+id: hold-lockfile-edit
+title: Hold lockfile edit
+summary: Hand edits to lockfiles wait for approval.
+action: hold
+tier: advanced
+group: remote-code-and-supply-chain
+applies_to:
+  - Edit
+  - Write
+why: Hand-edited lockfiles can pin a malicious version unnoticed
+setting: false
+rule_builder:
+  - '**Name:** `hold-lockfile-edit`. **Description:** Hand edits to lockfiles wait for approval.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Edit`. Action: **Hold for approval**. Reason: Lockfiles should change through the package manager.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.file_path`. Operator: `matches`. Value (JSON): `"(package-lock\\.json|pnpm-lock\\.yaml|yarn\\.lock|poetry\\.lock|uv\\.lock|Cargo\\.lock|go\\.sum)$"`. Press **Set condition**.'
+  - '**Add rule.** Tool: `Write`. Action: **Hold for approval**. Reason: Lockfiles should change through the package manager.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.file_path`. Operator: `matches`. Value (JSON): `"(package-lock\\.json|pnpm-lock\\.yaml|yarn\\.lock|poetry\\.lock|uv\\.lock|Cargo\\.lock|go\\.sum)$"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: hold-lockfile-edit
+    description: 'Hand edits to lockfiles wait for approval'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    approvalDefaults:
+      approvers: 1
+      anyMember: true
+    tools:
+      default: allow
+      rules:
+        Edit:
+          - action: hold
+            when:
+              args.file_path:
+                matches: '(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|poetry\.lock|uv\.lock|Cargo\.lock|go\.sum)$'
+            reason: 'Lockfiles should change through the package manager'
+        Write:
+          - action: hold
+            when:
+              args.file_path:
+                matches: '(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|poetry\.lock|uv\.lock|Cargo\.lock|go\.sum)$'
+            reason: 'Lockfiles should change through the package manager'
+other_agents: OpenCode uses `read` and `edit`, Antigravity uses `read_file`, and Codex edits with `apply_patch` and reads through the shell, so pair this with the matching shell rule.
