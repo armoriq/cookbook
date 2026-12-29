@@ -1,0 +1,36 @@
+id: block-base64-exec
+title: Block base64 exec
+summary: Blocks decoding base64 into a shell.
+action: block
+tier: advanced
+group: remote-code-and-supply-chain
+applies_to:
+  - Bash
+why: A common way to hide a malicious command
+setting: false
+rule_builder:
+  - '**Name:** `block-base64-exec`. **Description:** Blocks decoding base64 into a shell.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Block**. Reason: Executing decoded payloads is blocked.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"base64\\s+(-d|--decode|-D)[^|]*\\|\\s*(ba|z)?sh"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: block-base64-exec
+    description: 'Blocks decoding base64 into a shell'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: block
+            when:
+              args.command:
+                matches: 'base64\s+(-d|--decode|-D)[^|]*\|\s*(ba|z)?sh'
+            reason: 'Executing decoded payloads is blocked'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.
