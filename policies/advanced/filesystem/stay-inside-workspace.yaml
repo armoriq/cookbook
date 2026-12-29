@@ -1,0 +1,15 @@
+id: stay-inside-workspace
+title: Stay inside workspace
+summary: File tools cannot reach outside the project folder.
+action: block
+tier: advanced
+group: filesystem
+applies_to:
+  - Policy setting
+why: Stops edits to dotfiles and other projects by accident
+setting: true
+rule_builder:
+  - '**Name:** `stay-inside-workspace`. **Description:** File tools cannot reach outside the project folder.'
+  - '**Applies to:** All my agents.'
+  - Add no tool rules. Leave **Any other tool** on **Allow**.
+  - 'Open **Files tab** and set **Allow file access outside the workspace** to: No.'
