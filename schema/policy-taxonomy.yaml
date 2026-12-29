@@ -40,3 +40,47 @@ start_here:
   - allow-lint-and-format
   - protect-env-file
   - stay-in-project-folder
+# What a policy is about ("Works on" filter). A policy can have several. Matched against the
+# policy id and summary (id_only: matched against the id alone). Every policy gets at least one.
+targets:
+  - id: git
+    label: Git and GitHub
+    match: '\bgit\b|github|\bgh\b|branch|stash|\btags?\b|commit|pull request|force push|discarding all working changes'
+  - id: databases
+    label: Databases
+    match: 'database|\bdb\b|sql|redis|migration|\borm\b|supabase|truncate|flush|where clause'
+  - id: cloud
+    label: Cloud and infrastructure
+    match: '\baws\b|azure|gcloud|google cloud|terraform|pulumi|\biam\b|\bs3\b|serverless|\bcloud\b|tfstate|\bsam\b|infra'
+  - id: containers
+    label: Docker and Kubernetes
+    match: 'docker|kubectl|kube|helm|container|kubernetes'
+  - id: packages
+    label: Packages and dependencies
+    match: 'npm|\bpip\b|npx|package|lockfile|registry|crates|gems|go modules|pypi|dependenc|install|unsafe.perm'
+  - id: deploys
+    label: Deploys and releases
+    match: 'deploy|publish|release|vercel|netlify|firebase|cloudflare|paas|\bfly\b|railway|heroku|app store|\bci\b|pipeline'
+  - id: secrets
+    label: Secrets and credentials
+    match: 'secret|credential|\.env|\benv\b|environment variables|token|keychain|ssh keys|private key|password|kubeconfig|tfstate|npmrc|pypirc|browser profile|redact|certificate'
+  - id: files
+    label: Files and folders
+    match: '\bfiles?\b|folder|director|\brm\b|chmod|chown|\bfind\b|workspace|disk|world.writable|lockfile|package\.json|read and search|ownership|permissions'
+  - id: shell
+    label: Shell and system
+    match: 'shell|sudo|administrator|\bkill\b|cron|launchd|systemd|scheduled|shutdown|reboot|firewall|security features|startup files|terminal|remote|\bssh\b|reverse|\beval\b|base64|process'
+  - id: web
+    label: Web and network
+    match: '\bweb\b|curl|wget|fetch|network|download|tunnel|paste|raw ip|metadata|offline|upload|\bhttps?\b|dropbox'
+  - id: apps
+    label: Connected apps (MCP)
+    match: '\bmcp\b|slack|gmail|calendar|stripe|payments|browser js|signed.in browser|messages|connected apps'
+  - id: agent
+    label: The agent itself
+    id_only: true
+    match: 'agent|skill|armoriq|auto.approve|lockdown|watch-everything|read-only|ask-for-everything|redact'
+  - id: everyday
+    label: Everyday coding
+    id_only: true
+    match: 'allow-running-tests|allow-lint|allow-reading|allow-web-search'
