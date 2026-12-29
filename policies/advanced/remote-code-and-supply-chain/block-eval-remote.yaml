@@ -1,0 +1,36 @@
+id: block-eval-remote
+title: Block eval remote
+summary: Blocks eval or process substitution of remote content.
+action: block
+tier: advanced
+group: remote-code-and-supply-chain
+applies_to:
+  - Bash
+why: Catches the variants of curl | bash
+setting: false
+rule_builder:
+  - '**Name:** `block-eval-remote`. **Description:** Blocks eval or process substitution of remote content.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Block**. Reason: Executing remote content is blocked.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"(ba)?sh\\s+<\\(\\s*(curl|wget)|eval\\s+.*\\$\\(\\s*(curl|wget)"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: block-eval-remote
+    description: 'Blocks eval or process substitution of remote content'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: block
+            when:
+              args.command:
+                matches: '(ba)?sh\s+<\(\s*(curl|wget)|eval\s+.*\$\(\s*(curl|wget)'
+            reason: 'Executing remote content is blocked'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

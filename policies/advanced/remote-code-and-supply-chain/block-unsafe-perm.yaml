@@ -1,0 +1,36 @@
+id: block-unsafe-perm
+title: Block unsafe perm
+summary: Blocks npm --unsafe-perm.
+action: block
+tier: advanced
+group: remote-code-and-supply-chain
+applies_to:
+  - Bash
+why: Runs package install scripts as root
+setting: false
+rule_builder:
+  - '**Name:** `block-unsafe-perm`. **Description:** Blocks npm --unsafe-perm.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Block**. Reason: Unsafe install scripts are blocked.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"--unsafe-perm"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: block-unsafe-perm
+    description: 'Blocks npm --unsafe-perm'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: block
+            when:
+              args.command:
+                matches: '--unsafe-perm'
+            reason: 'Unsafe install scripts are blocked'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.
