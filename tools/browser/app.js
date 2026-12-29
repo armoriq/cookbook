@@ -116,10 +116,11 @@
   }
   function renderThemeButton() {
     const dark = document.documentElement.getAttribute('data-theme') === 'dark';
-    const b = $('#btn-theme');
-    b.innerHTML = icon(dark ? 'sun' : 'moon', 16);
-    b.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
-    b.title = b.getAttribute('aria-label');
+    document.querySelectorAll('[data-theme-set]').forEach((b) => {
+      const t = b.dataset.themeSet;
+      b.innerHTML = `${icon(t === 'dark' ? 'moon' : 'sun', 14)}<span>${t === 'dark' ? 'Dark' : 'Light'}</span>`;
+      b.setAttribute('aria-checked', String((t === 'dark') === dark));
+    });
   }
 
   // ───────── checks ─────────
@@ -884,9 +885,7 @@
 
   // ───────── events ─────────
   function bind() {
-    $('#btn-theme').addEventListener('click', () =>
-      setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark')
-    );
+    document.querySelectorAll('[data-theme-set]').forEach((b) => b.addEventListener('click', () => setTheme(b.dataset.themeSet)));
     $('#btn-checks').addEventListener('click', runChecks);
     $('#search').addEventListener('input', (e) => {
       state.query = e.target.value;

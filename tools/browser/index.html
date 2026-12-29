@@ -15,7 +15,9 @@
     (function () {
       var saved = null;
       try { saved = localStorage.getItem('aiq-cookbook-theme'); } catch (e) {}
-      var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var q = new URLSearchParams(location.search).get('theme');
+      if (q === 'light' || q === 'dark') saved = q;
+      var dark = saved === 'dark'; // light unless the reader chose dark
       document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
     })();
   </script>
@@ -29,14 +31,21 @@
       <img src="armormark.svg" alt="" width="26" height="26" class="brand-mark">
       <span class="brand-name">ArmorIQ Cookbook</span>
     </a>
+    <div class="aq-segmented mode-toggle" role="radiogroup" aria-label="Choose a collection: SDK recipes or Tools policies">
+      <button type="button" role="radio" data-mode="recipes" aria-checked="true"><span class="mode-name">SDK Recipes</span><span class="mode-sub">ArmorIQ SDK and platform</span></button>
+      <button type="button" role="radio" data-mode="policies" aria-checked="false"><span class="mode-name">Tools Policies</span><span class="mode-sub">tools.armoriq.ai</span></button>
+    </div>
     <div class="header-actions">
       <button id="btn-checks" class="aq-button aq-button--ghost aq-button--sm check-button" type="button"><span id="check-status" role="status" aria-live="polite"></span></button>
-      <button id="btn-theme" class="aq-button aq-button--ghost aq-button--sm aq-button--icon" type="button"></button>
+      <div id="theme-seg" class="aq-segmented theme-seg" role="radiogroup" aria-label="Theme">
+        <button type="button" role="radio" data-theme-set="light"></button>
+        <button type="button" role="radio" data-theme-set="dark"></button>
+      </div>
     </div>
   </header>
   <div id="check-banner" class="check-banner" hidden></div>
 
-  <div class="shell">
+  <div class="shell" id="recipes-shell">
     <aside class="rail" aria-label="Recipes">
       <div class="rail-top">
         <label class="aq-search">
@@ -52,5 +61,10 @@
       <div id="view"></div>
     </main>
   </div>
+  <div class="p-shell" id="policies-shell" hidden>
+    <main id="p-main" class="main p-main" tabindex="-1"><div id="p-view" class="p-page"></div></main>
+    <div id="p-drawer-root"></div>
+  </div>
+  <script src="policies.js" defer></script>
 </body>
 </html>
