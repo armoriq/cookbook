@@ -1,0 +1,36 @@
+id: block-no-verify
+title: Block no verify
+summary: Blocks skipping git hooks.
+action: block
+tier: advanced
+group: git
+applies_to:
+  - Bash
+why: Agents use --no-verify to get past failing lint, tests and secret scanners
+setting: false
+rule_builder:
+  - '**Name:** `block-no-verify`. **Description:** Blocks skipping git hooks.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Block**. Reason: Skipping hooks is blocked.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"git\\s+(commit|push|merge)\\s+.*--no-verify"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: block-no-verify
+    description: 'Blocks skipping git hooks'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: block
+            when:
+              args.command:
+                matches: 'git\s+(commit|push|merge)\s+.*--no-verify'
+            reason: 'Skipping hooks is blocked'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

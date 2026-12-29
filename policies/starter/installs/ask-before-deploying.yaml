@@ -1,0 +1,39 @@
+id: ask-before-deploying
+title: Ask before deploying
+summary: Common deploy commands wait for approval.
+action: hold
+tier: starter
+group: installs
+applies_to:
+  - Bash
+why: Nothing goes live without you
+setting: false
+rule_builder:
+  - '**Name:** `ask-before-deploying`. **Description:** Common deploy commands wait for approval.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Deploys need your approval.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"vercel|netlify\\s+deploy|firebase\\s+deploy|fly\\s+deploy"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: ask-before-deploying
+    description: 'Common deploy commands wait for approval'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    approvalDefaults:
+      approvers: 1
+      anyMember: true
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: 'vercel|netlify\s+deploy|firebase\s+deploy|fly\s+deploy'
+            reason: 'Deploys need your approval'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

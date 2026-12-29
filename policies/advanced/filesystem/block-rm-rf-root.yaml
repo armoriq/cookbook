@@ -1,0 +1,36 @@
+id: block-rm-rf-root
+title: Block rm rf root
+summary: Blocks recursive deletes of /, ~, $HOME or *.
+action: block
+tier: advanced
+group: filesystem
+applies_to:
+  - Bash
+why: One bad path on a long unsupervised run can wipe a machine
+setting: false
+rule_builder:
+  - '**Name:** `block-rm-rf-root`. **Description:** Blocks recursive deletes of /, ~, $HOME or *.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Block**. Reason: Recursive delete of root, home or wildcard is blocked.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"rm\\s+-[a-zA-Z]*[rR][a-zA-Z]*\\s+(/|~|\\$HOME|\\*)(\\s|$)"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: block-rm-rf-root
+    description: 'Blocks recursive deletes of /, ~, $HOME or *'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: block
+            when:
+              args.command:
+                matches: 'rm\s+-[a-zA-Z]*[rR][a-zA-Z]*\s+(/|~|\$HOME|\*)(\s|$)'
+            reason: 'Recursive delete of root, home or wildcard is blocked'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

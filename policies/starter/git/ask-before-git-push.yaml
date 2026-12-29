@@ -1,0 +1,39 @@
+id: ask-before-git-push
+title: Ask before git push
+summary: git push waits for approval.
+action: hold
+tier: starter
+group: git
+applies_to:
+  - Bash
+why: Nothing leaves your laptop without you seeing it
+setting: false
+rule_builder:
+  - '**Name:** `ask-before-git-push`. **Description:** git push waits for approval.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `Bash`. Action: **Hold for approval**. Reason: Pushing code needs your approval.'
+  - 'Expand **Conditions, approvals and expiry** on that rule. Argument field: `args.command`. Operator: `matches`. Value (JSON): `"git\\s+push"`. Press **Set condition**.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: ask-before-git-push
+    description: 'git push waits for approval'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    approvalDefaults:
+      approvers: 1
+      anyMember: true
+    tools:
+      default: allow
+      rules:
+        Bash:
+          - action: hold
+            when:
+              args.command:
+                matches: 'git\s+push'
+            reason: 'Pushing code needs your approval'
+other_agents: add the same rule for `bash` (OpenCode) and `run_command` (Antigravity). Codex uses `Bash`.

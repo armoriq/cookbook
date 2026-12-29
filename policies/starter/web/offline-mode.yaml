@@ -1,0 +1,36 @@
+id: offline-mode
+title: Offline mode
+summary: The agent cannot use the web at all.
+action: block
+tier: starter
+group: web
+applies_to:
+  - WebFetch
+  - WebSearch
+why: Sensitive projects, or when you want answers from the code only
+setting: false
+rule_builder:
+  - '**Name:** `offline-mode`. **Description:** The agent cannot use the web at all.'
+  - '**Applies to:** All my agents.'
+  - '**Add rule.** Tool: `WebFetch`. Action: **Block**. Reason: Web access is turned off.'
+  - '**Add rule.** Tool: `WebSearch`. Action: **Block**. Reason: Web access is turned off.'
+  - Leave **Any other tool** on **Allow**.
+yaml: |
+  apiVersion: armor.io/v2
+  kind: Policy
+  metadata:
+    name: offline-mode
+    description: 'The agent cannot use the web at all'
+  target:
+    org: "*"
+  spec:
+    expiresAt: never
+    tools:
+      default: allow
+      rules:
+        WebFetch:
+          - action: block
+            reason: 'Web access is turned off'
+        WebSearch:
+          - action: block
+            reason: 'Web access is turned off'
