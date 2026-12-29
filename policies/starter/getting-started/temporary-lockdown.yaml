@@ -1,0 +1,15 @@
+id: temporary-lockdown
+title: Temporary lockdown
+summary: A strict policy that turns itself off on a set date.
+action: block
+tier: starter
+group: getting-started
+applies_to:
+  - Policy setting
+why: Code freezes, demos, release weeks
+setting: true
+rule_builder:
+  - '**Name:** `temporary-lockdown`. **Description:** A strict policy that turns itself off on a set date.'
+  - '**Applies to:** All my agents.'
+  - Add no tool rules. Set **Any other tool** to **Block** (or **Hold for approval** if you want to approve exceptions).
+  - 'Open **Approvals tab** and set **Policy expiry** to: A date, for example the end of a code freeze.'
