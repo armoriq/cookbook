@@ -3,7 +3,8 @@
     .venv/bin/python offline/test.py
 
 Checks the approve run and the OFFLINE_APPROVAL=reject run, including that the held call
-goes through a LangGraph interrupt and a Command(resume=...). Needs no keys or network.
+goes through a LangGraph interrupt and a Command(resume=...). The fail-closed run
+(OFFLINE_PLAN=refuse) makes start_plan raise and checks that no tool runs. Needs no keys or network.
 """
 
 import os
@@ -37,16 +38,29 @@ EXPECTED = {
         "[armoriq] hold restart_service: REJECTED",
         "ArmorIQ hold rejected for restart_service",
     ],
+    # No intent token: every call is blocked before it is checked, and nothing runs (fail closed).
+    "fail-closed": [
+        "ArmorIQ blocked get_service_status: plan refused: ",
+        "ArmorIQ blocked restart_service: plan refused: ",
+        "ArmorIQ blocked delete_volume: plan refused: ",
+        "Final answer: I could not finish.",
+    ],
 }
 FORBIDDEN = {
     "approve": ["hold restart_service: REJECTED", "report delete_volume:"],
     "reject": ["hold restart_service: APPROVED", "report restart_service:", "report delete_volume:"],
+    "fail-closed": ["[armoriq] check ", "[armoriq] report ", "Final answer: Done."],
+}
+MODE_ENV = {
+    "approve": {"OFFLINE_APPROVAL": "approve"},
+    "reject": {"OFFLINE_APPROVAL": "reject"},
+    "fail-closed": {"OFFLINE_PLAN": "refuse"},
 }
 
 
 def run(mode):
-    env = {k: v for k, v in os.environ.items() if k not in ("ARMORIQ_API_KEY", "OPENAI_API_KEY")}
-    env["OFFLINE_APPROVAL"] = mode
+    env = {k: v for k, v in os.environ.items() if k not in ("ARMORIQ_API_KEY", "OPENAI_API_KEY", "OFFLINE_PLAN")}
+    env.update(MODE_ENV[mode])
     env["PYTHONUNBUFFERED"] = "1"
     env["PYTHONIOENCODING"] = "utf-8"
     proc = subprocess.run(
@@ -65,8 +79,8 @@ def run(mode):
 
 
 failed = False
-for mode in ("approve", "reject"):
-    print(f"\n=== OFFLINE_APPROVAL={mode}")
+for mode in ("approve", "reject", "fail-closed"):
+    print(f"\n=== {' '.join(f'{k}={v}' for k, v in MODE_ENV[mode].items())}")
     problems = run(mode)
     if problems:
         failed = True
