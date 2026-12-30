@@ -1,5 +1,6 @@
 // ArmorIQ Cookbook: policy library view (spec 0005). Vanilla JS, no build step.
-// Plain language first: cards, a Start here list, and a detail drawer with one main action (copy).
+// Plain language first: cards, a Start here list, and a detail drawer with one main action:
+// copy the terminal command when the policy has one, otherwise copy the policy file.
 (() => {
   'use strict';
 
@@ -140,12 +141,15 @@
   }
 
   // ───────── detail drawer ─────────
-  const HELP = `<details><summary>How to use a policy</summary><ol class="p-steps">
-    <li>In ArmorIQ go to <strong>Policies, New policy</strong> and open the <strong>YAML</strong> tab.</li>
-    <li>Paste the policy and press <strong>Check</strong>, then <strong>Save as draft</strong>.</li>
-    <li>Set it to <strong>Watch only</strong> for a few days and look at <strong>Monitor</strong>.</li>
-    <li>When it only flags what you expect, press <strong>Activate</strong>.</li>
-  </ol></details>`;
+  // What to say under the terminal command. The command is for ArmorClaude (Claude Code) only:
+  // the other plugins have no command that takes a full policy. "stage" swaps the whole local policy, so it says so.
+  const TERMINAL_NOTE = {
+    add: 'Paste it into Claude Code with ArmorClaude installed. It adds to the rules you already have. ArmorClaude shows the change first, then type <code>/armor yes</code> to apply it.',
+    default: 'Paste it into Claude Code with ArmorClaude installed. It changes what happens to every tool call your other rules do not cover. ArmorClaude shows the change first, then type <code>/armor yes</code> to apply it.',
+    stage: 'Paste it into Claude Code with ArmorClaude installed. ArmorClaude shows the change first, then type <code>/armor yes</code> to apply it. <strong>It replaces the rules you have now</strong>, so check the change before you say yes.',
+  };
+  const section = (title, inner) => `<section class="p-section"><h3>${title}</h3>${inner}</section>`;
+  const copyButton = (what, label, primary) => `<button type="button" class="aq-button aq-button--${primary ? 'primary' : 'secondary'} aq-button--sm" data-copy="${what}" data-label="${label}">${icon('clipboard', 14)}<span>${label}</span></button>`;
 
   function closeDrawer({ push = true } = {}) {
     state.open = null;
@@ -169,6 +173,7 @@
     if (state.open !== key) return;
     state.item = p;
     const a = ACTION[p.action];
+    const t = p.terminal || { ok: false, reason: '' };
     let yamlHtml = esc(p.yaml || '');
     if (p.yaml && window.hljs) { try { yamlHtml = window.hljs.highlight(p.yaml, { language: 'yaml' }).value; } catch {} }
     $('#p-drawer-root').innerHTML = `
@@ -178,22 +183,25 @@
         <div class="p-drawer-body">
           <div><h2>${esc(p.title)}</h2><p class="p-lede">${esc(p.summary)}</p></div>
           <div class="p-explain"><span class="legend-icon legend-icon--${a.tone}">${icon(a.icon, 16)}</span><div>${a.explain}<br>${esc(p.why)}.</div></div>
+          ${t.ok ? section('Add it in Claude Code', `
+            <div class="p-code p-code--wrap"><pre><code>${esc(t.command)}</code></pre></div>
+            <div class="p-actions">${copyButton('terminal', 'Copy command', true)}</div>
+            <p class="p-after">${TERMINAL_NOTE[t.mode]}</p>
+            <p class="p-after">This command works in Claude Code only. For ArmorCodex, ArmorOpencode and ArmorAntiGravity, use the policy file below.</p>`) : ''}
+          ${p.yaml ? section(t.ok ? 'Or paste it in the ArmorIQ console' : 'Paste it in the ArmorIQ console', `
+            <div class="p-code p-code--tall"><pre><code class="hljs">${yamlHtml}</code></pre></div>
+            <div class="p-actions">${copyButton('yaml', 'Copy policy file', !t.ok)}</div>
+            <p class="p-after">Go to <strong>Policies, New policy</strong>, open the <strong>YAML</strong> tab, paste it and press <strong>Check</strong>. Keep it on <strong>Watch only</strong> for a few days before you activate it.${t.ok ? '' : ` ${esc(t.reason)}`}</p>`)
+            : section('Set it up in the ArmorIQ console', `
+            <p class="p-after">This one is a setting, not a pasted policy, so there is nothing to copy.</p>
+            <ol class="p-steps">${p.rule_builder.map((s) => `<li>${md(s)}</li>`).join('')}</ol>`)}
           <dl class="p-facts">
             <dt>Covers</dt><dd>${esc(p.applies_to.map(toolWord).join(', '))}</dd>
             <dt>Works on</dt><dd>${esc((p.targets || []).map((id) => (state.taxonomy?.targets || []).find((t) => t.id === id)?.label || 'General').join(', '))}</dd>
             <dt>Level</dt><dd>${p.tier === 'starter' ? 'Starter' : 'Advanced'} · ${esc(groupLabel(p.tier, p.group))}</dd>
             <dt>Name</dt><dd><code>${esc(p.id)}</code></dd>
+            ${p.other_agents ? `<dt>Other plugins</dt><dd>${md(p.other_agents.charAt(0).toUpperCase() + p.other_agents.slice(1))}</dd>` : ''}
           </dl>
-          <div class="p-actions">
-            ${p.setting ? '' : `<button type="button" class="aq-button aq-button--primary" data-copy>${icon('clipboard', 14)}<span>Copy policy</span></button>`}
-          </div>
-          ${p.setting
-            ? `<div class="aq-banner aq-banner--info"><div class="banner-body">This one is a setting, not a pasted policy. Follow the steps below in the ArmorIQ rule builder.</div></div>`
-            : `<div class="p-after">Copy it and paste it into your own setup, or use it as a starting point and change it to fit.</div>`}
-          <details${p.setting ? ' open' : ''}><summary>Set it up step by step</summary><ol class="p-steps">${p.rule_builder.map((s) => `<li>${md(s)}</li>`).join('')}</ol></details>
-          ${p.yaml ? `<details><summary>View the policy file</summary><div class="p-code"><pre><code class="hljs">${yamlHtml}</code></pre></div></details>` : ''}
-          ${p.other_agents ? `<details><summary>Using ArmorCodex, ArmorOpencode or ArmorAntiGravity?</summary><p style="margin:0">${md(p.other_agents.charAt(0).toUpperCase() + p.other_agents.slice(1))}</p></details>` : ''}
-          ${HELP}
         </div>
       </aside>`;
     $('.p-drawer [data-close]').focus();
@@ -256,8 +264,9 @@
       const cp = e.target.closest('[data-copy]');
       if (cp) {
         const label = cp.querySelector('span');
-        try { await navigator.clipboard.writeText(state.item.yaml); label.textContent = 'Copied'; } catch { label.textContent = 'Copy failed'; }
-        setTimeout(() => (label.textContent = 'Copy policy'), 1600);
+        const text = cp.dataset.copy === 'terminal' ? state.item.terminal.command : state.item.yaml;
+        try { await navigator.clipboard.writeText(text); label.textContent = 'Copied'; } catch { label.textContent = 'Copy failed'; }
+        setTimeout(() => (label.textContent = cp.dataset.label), 1600);
       }
     });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && state.open) closeDrawer(); });

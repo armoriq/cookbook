@@ -86,6 +86,7 @@ The cookbook also holds 147 ready made policies for the ArmorIQ Tools coding age
 - **Browse:** open [cookbook.armoriq.ai/#/policies](https://cookbook.armoriq.ai/#/policies), or run `npm run serve` and open `http://localhost:3000/#/policies`. You can search, filter by level, by what happens (blocked, asks first, allowed) and by what the policy works on, then copy the YAML.
 - **Files:** each policy is one file at `policies/<level>/<group>/<id>.yaml`. There are 32 starter policies and 115 advanced ones.
 - **Filters:** the "Works on" tags come from the rules in `schema/policy-taxonomy.yaml`.
+- **Claude Code:** 126 of the policies also come as a command you paste into Claude Code with ArmorClaude installed. Open a policy to copy its command, or run `npm run -s policies:terminal` to print them all. A pasted `/armor policy stage` command replaces the rules you have now. The other plugins use the YAML.
 
 ## How recipes are organized
 

@@ -12,6 +12,7 @@ import yaml from 'js-yaml';
 import { root, recipeIds, recipeDir, loadTaxonomy, ALLOWLIST, readAllowlistLines } from './recipes.mjs';
 import { loadYaml } from '../schema/manifest.mjs';
 import { loadPolicies, loadPolicyTaxonomy } from './policies.mjs';
+import { terminalCommand } from './policy-terminal.mjs';
 
 const PORT = process.env.PORT || 3000;
 const STATIC_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'browser');
@@ -216,7 +217,7 @@ function handle(req, res) {
   if (pathname.startsWith('/api/policy-item/')) {
     const [tier, id] = pathname.slice('/api/policy-item/'.length).split('/').map(decodeURIComponent);
     const found = loadPolicies().find((p) => p.tier === tier && p.id === id);
-    return found ? json(res, 200, found) : json(res, 404, { error: 'Policy not found' });
+    return found ? json(res, 200, { ...found, terminal: terminalCommand(found) }) : json(res, 404, { error: 'Policy not found' });
   }
   if (pathname === '/api/taxonomy') return json(res, 200, loadTaxonomy());
 
