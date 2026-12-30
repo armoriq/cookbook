@@ -79,6 +79,14 @@ A framework, or the ArmorIQ SDK in a hand written loop, or the coding agent a pl
 
 More recipes are on the way: one per framework adapter, a multi-tenant server, handling a block gracefully, approvals end-to-end, testing and mocking, and known errors with fixes.
 
+## Tools policies
+
+The cookbook also holds 147 ready made policies for the ArmorIQ Tools coding agent plugins: ArmorClaude, ArmorCodex, ArmorOpencode and ArmorAntiGravity. They are separate from the SDK recipes above. Browse them, take inspiration, and copy any you like into your own setup.
+
+- **Browse:** open [cookbook.armoriq.ai/#/policies](https://cookbook.armoriq.ai/#/policies), or run `npm run serve` and open `http://localhost:3000/#/policies`. You can search, filter by level, by what happens (blocked, asks first, allowed) and by what the policy works on, then copy the YAML.
+- **Files:** each policy is one file at `policies/<level>/<group>/<id>.yaml`. There are 32 starter policies and 115 advanced ones.
+- **Filters:** the "Works on" tags come from the rules in `schema/policy-taxonomy.yaml`.
+
 ## How recipes are organized
 
 Every recipe lives at `recipes/<what runs the agent>/<language>/<scenario>/` and describes itself in a `recipe.yaml` (see `schema/recipe.schema.json` for the fields and `schema/taxonomy.yaml` for the allowed values). The tables above are generated from those files.
