@@ -141,7 +141,8 @@
   }
 
   // ───────── detail drawer ─────────
-  // What to say under the terminal command. "stage" swaps the whole local policy, so it says so.
+  // What to say under the terminal command. The command is for ArmorClaude (Claude Code) only:
+  // the other plugins have no command that takes a full policy. "stage" swaps the whole local policy, so it says so.
   const TERMINAL_NOTE = {
     add: 'Paste it into Claude Code with ArmorClaude installed. It adds to the rules you already have. ArmorClaude shows the change first, then type <code>/armor yes</code> to apply it.',
     default: 'Paste it into Claude Code with ArmorClaude installed. It changes what happens to every tool call your other rules do not cover. ArmorClaude shows the change first, then type <code>/armor yes</code> to apply it.',
@@ -182,10 +183,11 @@
         <div class="p-drawer-body">
           <div><h2>${esc(p.title)}</h2><p class="p-lede">${esc(p.summary)}</p></div>
           <div class="p-explain"><span class="legend-icon legend-icon--${a.tone}">${icon(a.icon, 16)}</span><div>${a.explain}<br>${esc(p.why)}.</div></div>
-          ${t.ok ? section('Add it from your terminal', `
+          ${t.ok ? section('Add it in Claude Code', `
             <div class="p-code p-code--wrap"><pre><code>${esc(t.command)}</code></pre></div>
             <div class="p-actions">${copyButton('terminal', 'Copy command', true)}</div>
-            <p class="p-after">${TERMINAL_NOTE[t.mode]}</p>`) : ''}
+            <p class="p-after">${TERMINAL_NOTE[t.mode]}</p>
+            <p class="p-after">This command works in Claude Code only. For ArmorCodex, ArmorOpencode and ArmorAntiGravity, use the policy file below.</p>`) : ''}
           ${p.yaml ? section(t.ok ? 'Or paste it in the ArmorIQ console' : 'Paste it in the ArmorIQ console', `
             <div class="p-code p-code--tall"><pre><code class="hljs">${yamlHtml}</code></pre></div>
             <div class="p-actions">${copyButton('yaml', 'Copy policy file', !t.ok)}</div>
