@@ -116,7 +116,7 @@ The Agents SDK calls OpenAI's Responses API by default. Intent Gateway supports 
 node agent.mjs "Pay invoice INV-1041 from Northwind Paper in full"
 ```
 
-The agent behaves exactly as it did against OpenAI. The **Gateway** page shows **Gateway traffic seen**, and each request appears in **Observability** under the service `armoriq-llm-gateway`, with the model, token use, and each tool call.
+The agent behaves exactly as it did against OpenAI. The **Gateway** page shows **Gateway traffic seen**, and each request appears in **Activity** under the service `armoriq-llm-gateway`, with the model, token use, and each tool call.
 
 ## Step 4: Phase 2, name the agent and turn on Monitor mode
 

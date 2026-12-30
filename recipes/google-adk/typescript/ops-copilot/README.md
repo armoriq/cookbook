@@ -759,7 +759,7 @@ Refused: export_all_customers
 
 <!-- 📸 Screenshot placeholder: a full terminal run, showing all three outcomes. -->
 
-When the run pauses on `HOLD`, go to **Approvals** in the ArmorIQ console and approve it. The agent is waiting.
+When the run pauses on `HOLD`, go to **Held actions** in the ArmorIQ console and approve it. The agent is waiting.
 
 <!-- 📸 Screenshot placeholder: the approvals queue with the pending $2,388 refund. -->
 
@@ -789,11 +789,11 @@ Same agent, same question, nothing checked. The export succeeds (41,882 records 
 
 ## Step 13: See it in the ArmorIQ dashboard
 
-Every step you just ran produced an audit row. Open **Observability** in the console and find your run.
+Every step you just ran produced an audit row. Open **Activity** in the console and find your run.
 
 For each tool call you'll see the arguments, the decision, the matched policy, and the signed plan the call was checked against.
 
-<!-- 📸 Screenshot placeholder: the Observability table after a run. -->
+<!-- 📸 Screenshot placeholder: the Activity table after a run. -->
 
 Two things you'll notice:
 
