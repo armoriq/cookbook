@@ -1,0 +1,16 @@
+{
+  "name": "armoriq-recipe-template",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/agent.js",
+    "demo:offline": "node --import ./offline/register.mjs src/agent.js",
+    "test:offline": "node offline/test.mjs"
+  },
+  "dependencies": {
+    "@armoriq/sdk": "0.8.24",
+    "dotenv": "16.4.7",
+    "js-yaml": "4.3.2"
+  }
+}

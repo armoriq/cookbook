@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=../../../../schema/recipe.schema.json
+# TODO: fill in every value. Rules and allowed values: schema/recipe.schema.json and schema/taxonomy.yaml.
+schema: 1
+title: Build a Template Agent with the ArmorIQ SDK    # must equal the first heading in README.md
+summary: One sentence, at most 200 characters, shown in the index.
+framework: sdk                # equals the first folder under recipes/. See CONTRIBUTING.md.
+language: typescript          # equals the second folder
+variant: js                   # js or ts. TypeScript recipes only.
+tier: community
+products: [sdk, policies, approvals]
+use_case: devtools
+tags: [template]
+demonstrates: [allow, hold, block]
+authors: [your-github-handle]
+tested_with:
+  "@armoriq/sdk": "0.8.24"    # exact version, must equal what package-lock.json resolves
+requires:
+  services: [armoriq]
