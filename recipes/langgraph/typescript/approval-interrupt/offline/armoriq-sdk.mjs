@@ -4,7 +4,9 @@
 // without a rule gets `default_action`. Edit policy.yaml and the offline run changes with it.
 //
 // A held call is approved after a short pause, or rejected when OFFLINE_APPROVAL=reject. That
-// stands in for a person deciding in the ArmorIQ console.
+// stands in for a person deciding in the ArmorIQ console. OFFLINE_PLAN=refuse makes startPlan
+// throw, the way the real SDK does when ArmorIQ is unreachable or refuses the plan, so the test
+// can prove the graph fails closed.
 
 import { readFileSync } from 'node:fs';
 
@@ -46,6 +48,7 @@ class OfflineSession {
   held = new Map();
 
   async startPlan(toolCalls, goal) {
+    if (process.env.OFFLINE_PLAN === 'refuse') throw new Error('ArmorIQ is unreachable (offline stand-in, OFFLINE_PLAN=refuse)');
     console.log(`[armoriq] plan: ${goal} -> ${toolCalls.map((c) => c.name).join(', ')}`);
     return { planId: 'offline-plan' };
   }
